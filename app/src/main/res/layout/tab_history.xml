@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        style="@style/Widget.ShareLy.TabContent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            style="@style/Widget.ShareLy.Column">
+
+            <LinearLayout style="@style/Widget.ShareLy.Row">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:text="@string/history_title"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/clearHistoryButton"
+                    style="@style/Widget.ShareLy.Button.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/clear_history"
+                    android:textColor="@color/queue_danger_text"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/historySummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/history_intro"
+                android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.ShareLy.ChoiceBar"
+            android:layout_marginTop="16dp">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/filterAll"
+                style="@style/Widget.ShareLy.Button.Pill"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/filter_all" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/filterReceived"
+                style="@style/Widget.ShareLy.Button.Pill"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="@string/filter_received" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/filterSent"
+                style="@style/Widget.ShareLy.Button.Pill"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:text="@string/filter_sent" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/historySkeleton"
+                style="@style/Widget.ShareLy.Card"
+                android:contentDescription="@string/loading_history">
+
+                <include layout="@layout/item_history_skeleton" />
+                <include layout="@layout/item_history_skeleton" />
+                <include layout="@layout/item_history_skeleton" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/historyEmpty"
+                style="@style/Widget.ShareLy.Card"
+                android:gravity="center_horizontal"
+                android:padding="28dp"
+                android:visibility="gone">
+
+                <ImageView
+                    style="@style/Widget.ShareLy.TileBadge"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_history" />
+
+                <TextView
+                    android:id="@+id/historyEmptyTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:gravity="center"
+                    android:text="@string/history_empty_all"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+
+                <TextView
+                    android:id="@+id/historyEmptyHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/history_empty_hint"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/historyList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="6dp"
+                android:overScrollMode="never"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

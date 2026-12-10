@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_background">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/dashboard_max_width">
+
+        <LinearLayout
+            style="@style/Widget.ShareLy.Row"
+            android:minHeight="@dimen/header_height"
+            android:paddingStart="@dimen/page_margin"
+            android:paddingEnd="@dimen/page_margin">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/backButton"
+                style="@style/Widget.ShareLy.IconButton"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:contentDescription="@string/scanner_back"
+                app:srcCompat="@drawable/ic_arrow_back" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="@string/scan_qr"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+
+                <TextView
+                    android:id="@+id/scannerStatusPill"
+                    style="@style/Widget.ShareLy.Pill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:drawablePadding="4dp"
+                    android:includeFontPadding="false"
+                    android:paddingStart="7dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="7dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/scanner_status_starting"
+                    android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall"
+                    app:drawableStartCompat="@drawable/ic_status_dot" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/torchButton"
+                style="@style/Widget.ShareLy.IconButton"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/scanner_torch"
+                android:visibility="gone"
+                app:srcCompat="@drawable/ic_torch" />
+        </LinearLayout>
+
+        <androidx.core.widget.NestedScrollView
+            style="@style/Widget.ShareLy.TabScroll"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/scannerSections"
+                style="@style/Widget.ShareLy.TabContent">
+
+                <LinearLayout
+                    style="@style/Widget.ShareLy.Card"
+                    android:layout_marginTop="0dp"
+                    android:gravity="center_horizontal">
+
+                    <TextView
+                        style="@style/Widget.ShareLy.Pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/scanner_eyebrow"
+                        android:textAppearance="@style/TextAppearance.ShareLy.Eyebrow" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:accessibilityHeading="true"
+                        android:gravity="center"
+                        android:text="@string/scanner_heading"
+                        android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="@string/scanner_intro"
+                        android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+
+                    <FrameLayout
+                        android:id="@+id/cameraFrame"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/bg_surface_elevated"
+                        android:minHeight="296dp">
+
+                        <androidx.camera.view.PreviewView
+                            android:id="@+id/previewView"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            app:implementationMode="compatible"
+                            app:scaleType="fillCenter" />
+
+                        <com.sharely.share.ui.scanner.ScannerOverlayView
+                            android:id="@+id/scannerOverlay"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:id="@+id/cameraLoadingPanel"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/color_surface_elevated"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="24dp">
+
+                            <com.sharely.share.ui.view.SmartWaveLoader
+                                android:layout_width="42dp"
+                                android:layout_height="23dp"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:gravity="center"
+                                android:text="@string/scanner_status_starting"
+                                android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/permissionPanel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/color_surface_elevated"
+                            android:gravity="center"
+                            android:minHeight="296dp"
+                            android:orientation="vertical"
+                            android:padding="24dp"
+                            android:visibility="gone">
+
+                            <ImageView
+                                style="@style/Widget.ShareLy.TileBadge"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_scan" />
+
+                            <TextView
+                                android:id="@+id/permissionTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:gravity="center"
+                                android:text="@string/scanner_permission_title"
+                                android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+
+                            <TextView
+                                android:id="@+id/permissionMessage"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:gravity="center"
+                                android:text="@string/scanner_permission_body"
+                                android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/permissionActionButton"
+                                style="@style/Widget.ShareLy.Button"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="16dp"
+                                android:text="@string/scanner_allow_camera" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/scannerFeedback"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:gravity="center"
+                        android:text="@string/scanner_local_only_note"
+                        android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

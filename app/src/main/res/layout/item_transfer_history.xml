@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.ShareLy.Row"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_card_solid"
+    android:paddingStart="12dp"
+    android:paddingEnd="8dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/fileBadge" style="@style/Widget.ShareLy.FileBadge" />
+
+    <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp" android:layout_weight="1">
+
+        <TextView android:id="@+id/fileName" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:ellipsize="end" android:maxLines="2" android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+
+        <TextView android:id="@+id/fileMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+        <TextView android:id="@+id/browserDevice" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" android:visibility="gone" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/openButton"
+        style="@style/Widget.ShareLy.IconButton"
+        android:layout_width="@dimen/touch_target"
+        android:layout_height="@dimen/touch_target"
+        android:contentDescription="@string/history_open"
+        android:tooltipText="@string/history_open"
+        app:srcCompat="@drawable/ic_launch" />
+</LinearLayout>

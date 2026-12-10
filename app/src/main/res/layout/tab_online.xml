@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.ShareLy.TabScroll">
+
+    <LinearLayout style="@style/Widget.ShareLy.TabContent">
+        <LinearLayout style="@style/Widget.ShareLy.Row">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:accessibilityHeading="true" android:text="@string/online_title"
+                android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
+            <TextView style="@style/Widget.ShareLy.Pill"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                android:maxWidth="152dp" android:background="@drawable/bg_pill_elevated"
+                android:drawableStart="@drawable/ic_encrypted" android:drawablePadding="6dp"
+                android:text="@string/online_encrypted" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall"
+                android:textColor="@color/color_telemetry" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.ShareLy.ChoiceBar" android:layout_marginTop="12dp"
+            android:background="@drawable/bg_online_segment_track">
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/sendMode" style="@style/Widget.ShareLy.Button.Pill"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/online_send" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/receiveMode" style="@style/Widget.ShareLy.Button.Pill"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/online_receive" />
+        </LinearLayout>
+
+        <include android:id="@+id/onlineStatus" layout="@layout/panel_online_status" />
+
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/reviewPending" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:textColor="@color/color_amber_text" android:visibility="gone" />
+
+        <include android:id="@+id/sendOnlinePanel" layout="@layout/panel_online_send" />
+        <include android:id="@+id/receiveOnlinePanel" layout="@layout/panel_online_receive" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

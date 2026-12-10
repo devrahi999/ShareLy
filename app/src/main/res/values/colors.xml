@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="color_primary">#00A859</color>
+    <color name="color_primary_pressed">#2CC780</color>
+    <color name="color_on_primary">#081B12</color>
+    <color name="color_primary_container">#C9F0DB</color>
+    <color name="color_on_primary_container">#075038</color>
+    <color name="color_live">#008457</color>
+    <color name="color_telemetry">#03664D</color>
+    <color name="color_amber">#F59E0B</color>
+    <color name="color_on_amber">#271500</color>
+    <color name="color_amber_container">#FFE7B4</color>
+    <color name="color_on_amber_container">#723B04</color>
+    <color name="color_amber_text">#85520A</color>
+    <color name="color_split_badge_surface">@color/color_amber_container</color>
+    <color name="color_background">#F2F8F4</color>
+    <color name="color_surface_dim">#D3E4DA</color>
+    <color name="color_surface_lowest">#FFFFFF</color>
+    <color name="color_surface_pill">@color/color_surface</color>
+    <color name="color_surface">#E7F2EB</color>
+    <color name="color_surface_variant">#D9EAE0</color>
+    <color name="color_surface_bright">#F9FCFA</color>
+    <color name="color_surface_elevated">#DEEEE4</color>
+    <color name="color_surface_high">#D1E6D9</color>
+    <color name="color_surface_highest">#C4DCCF</color>
+    <color name="color_text_primary">#10291D</color>
+    <color name="color_text_secondary">#426050</color>
+    <color name="color_input_border">#6C8878</color>
+    <color name="color_outline_variant">#AAC4B5</color>
+    <color name="color_input_focus">#047857</color>
+    <color name="color_danger">#AF2828</color>
+    <color name="color_on_danger">#FFFFFF</color>
+    <color name="color_danger_container">#FDE0DD</color>
+    <color name="color_on_danger_container">#6E1616</color>
+    <color name="color_skeleton_highlight">#C4DCCF</color>
+
+    <color name="color_qr_white">#FFFFFF</color>
+</resources>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_background"
+    android:focusableInTouchMode="true">
+
+    <LinearLayout
+        android:id="@+id/header"
+        style="@style/Widget.ShareLy.Row"
+        android:layout_width="0dp"
+        android:minHeight="@dimen/header_height"
+        android:paddingStart="@dimen/page_margin"
+        android:paddingEnd="@dimen/page_margin"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/dashboard_max_width">
+
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_brand_badge"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo_sly" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:includeFontPadding="false"
+            android:text="@string/app_name"
+            android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/networkBadge"
+            style="@style/Widget.ShareLy.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_network_badge"
+            android:drawablePadding="6dp"
+            android:drawableStart="@drawable/ic_status_dot"
+            android:ellipsize="end"
+            android:fontFamily="@font/jetbrains_mono_medium"
+            android:maxLines="1"
+            android:maxWidth="150dp"
+            android:text="@string/network_checking"
+            android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall"
+            android:textColor="@color/color_text_secondary"
+            android:tooltipText="@string.connected_browsers"
+            app:fontFamily="@font/jetbrains_mono_medium" />
+    </LinearLayout>
+
+    <ViewFlipper
+        android:id="@+id/tabs"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="12dp"
+        app:layout_constraintBottom_toTopOf="@+id/bottomNav"
+        app:layout_constraintEnd_toEndOf="@id/header"
+        app:layout_constraintStart_toStartOf="@id/header"
+        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_goneMarginBottom="0dp">
+        <include android:id="@+id/shareTab" layout="@layout/tab_share" />
+        <include android:id="@+id/sendTab" layout="@layout/tab_send" />
+        <include android:id="@+id/onlineTab" layout="@layout/tab_online" />
+        <include android:id="@+id/historyTab" layout="@layout/tab_history" />
+        <include android:id="@+id/settingsTab" layout="@layout/tab_settings" />
+        <include android:id="@+id/clipboardTab" layout="@layout/tab_clipboard" />
+    </ViewFlipper>
+
+    <com.sharely.share.ui.view.CustomBottomNavView
+        android:id="@id/bottomNav"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/page_margin"
+        android:layout_marginEnd="@dimen/page_margin"
+        android:layout_marginBottom="@dimen/dock_margin"
+        android:background="@drawable/bg_nav_dock"
+        android:minHeight="@dimen/bottom_nav_height"
+        android:padding="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/header"
+        app:layout_constraintStart_toStartOf="@id/header" />
+
+    <include
+        android:id="@+id/liveIncoming"
+        layout="@layout/live_incoming_banner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/page_margin"
+        android:layout_marginEnd="@dimen/page_margin"
+        android:layout_marginTop="4dp"
+        app:layout_constraintEnd_toEndOf="@id/header"
+        app:layout_constraintStart_toStartOf="@id/header"
+        app:layout_constraintTop_toBottomOf="@id/header" />
+</androidx.constraintlayout.widget.ConstraintLayout>

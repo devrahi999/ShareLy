@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Widget.ShareLy.Column">
+    <TextView android:id="@+id/confirmationBody" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+    <TextView android:id="@+id/pinHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="@string/share_confirmation_pin"
+        android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+    <LinearLayout style="@style/Widget.ShareLy.Row" android:layout_marginTop="16dp">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/cancelButton" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="@string/cancel" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/confirmButton" style="@style/Widget.ShareLy.Button"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="8dp" android:layout_weight="1.8"
+            android:enabled="false" android:text="@string/share_confirmation_action" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/Widget.ShareLy.Column">
+
+    <LinearLayout style="@style/Widget.ShareLy.ChoiceBar">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/defaultPort" style="@style/Widget.ShareLy.Button.PortChoice" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/alternatePort" style="@style/Widget.ShareLy.Button.PortChoice"
+            android:layout_marginStart="4dp" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/highPort" style="@style/Widget.ShareLy.Button.PortChoice"
+            android:layout_marginStart="4dp" />
+    </LinearLayout>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:labelFor="@+id/portInput" android:text="@string/port_custom" android:textAppearance="@style/TextAppearance.ShareLy.Label" />
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@id/portInput" style="@style/Widget.ShareLy.Input"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:fontFamily="@font/jetbrains_mono_medium" android:hint="@string/port_hint" android:imeOptions="actionDone"
+        android:inputType="number" android:maxLength="5" android:minHeight="@dimen/touch_target"
+        app:fontFamily="@font/jetbrains_mono_medium" />
+
+    <TextView android:id="@+id/portMessage" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" android:text="@string/port_help"
+        android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/savePortButton" style="@style/Widget.ShareLy.Button"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/save" />
+</LinearLayout>

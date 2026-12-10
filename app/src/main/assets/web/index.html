@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#08100C">
+    <meta name="referrer" content="no-referrer">
+    <title>ShareLy · Web Portal</title>
+    <link rel="icon" type="image/png" href="logo_sly.png">
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+    <svg class="icon-library" width="0" height="0" aria-hidden="true">
+        <symbol id="icon-radar" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>
+            <path d="M12 12l7-7"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+        </symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24">
+            <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/>
+        </symbol>
+        <symbol id="icon-unlock" viewBox="0 0 24 24">
+            <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 7.5-2m-3.5 9v2"/>
+        </symbol>
+        <symbol id="icon-upload" viewBox="0 0 24 24">
+            <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+        </symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+        </symbol>
+        <symbol id="icon-files" viewBox="0 0 24 24">
+            <rect x="7" y="5" width="13" height="16" rx="2"/><path d="M16 2H6a2 2 0 0 0-2 2v12m6-6h7m-7 4h5"/>
+        </symbol>
+        <symbol id="icon-copy" viewBox="0 0 24 24">
+            <rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h1"/>
+        </symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24">
+            <path d="m3 10 18-7-7 18-3.4-7.6L3 10Zm7.6 3.4L21 3"/>
+        </symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18"/>
+        </symbol>
+    </svg>
+
+    <header class="topbar">
+        <div class="shell header-inner">
+            <div class="brand">
+                <img class="brand-badge" src="logo_sly.png" alt="ShareLy" aria-hidden="true" width="40" height="40">
+                <div>
+                    <h1>ShareLy</h1>
+                    <span class="brand-caption mono">WEB PORTAL</span>
+                </div>
+            </div>
+            <div id="connection-state" class="status-pill" data-state="waiting" role="status">
+                <svg class="icon status-signal" aria-hidden="true"><use href="#icon-radar"/></svg>
+                <svg class="icon status-locked" aria-hidden="true"><use href="#icon-lock"/></svg>
+                <svg class="icon status-open" aria-hidden="true"><use href="#icon-unlock"/></svg>
+                <span id="connection-label">Connecting</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="shell main">
+        <section id="waiting" class="card state-card" aria-labelledby="waiting-title">
+            <span class="eyebrow mono">LOCAL CONNECTION</span>
+            <h2 id="waiting-title">Finding your phone</h2>
+            <p id="waiting-detail">Checking the connection on your local network.</p>
+            <div id="skeleton" class="skeleton-lines" aria-hidden="true"><span></span><span></span></div>
+            <button id="retry" class="button secondary" type="button" hidden>Try again</button>
+            <noscript><p>Enable JavaScript to connect, transfer files, and sync your clipboard.</p></noscript>
+        </section>
+
+        <div id="workspace" class="portal-grid" hidden>
+            <section class="portal-section send-section" aria-labelledby="upload-title">
+                <div class="section-heading">
+                    <span class="eyebrow mono">01 / UPLOAD</span>
+                    <h2 id="upload-title" tabindex="-1">Send to Phone</h2>
+                    <p>Files stream directly to <b id="device-name" dir="auto">your phone</b> over local Wi-Fi.</p>
+                </div>
+                <div id="upload-drop" class="card drop-zone">
+                    <span class="icon-badge upload-badge" aria-hidden="true">
+                        <svg class="icon"><use href="#icon-upload"/></svg>
+                    </span>
+                    <div class="drop-copy">
+                        <h3>Drop or select files</h3>
+                        <p id="upload-limit">Any format · Up to 8 GiB per upload · Zero internet</p>
+                    </div>
+                    <input id="upload-picker" type="file" multiple hidden>
+                    <button id="choose-files" class="button primary full-width" type="button" aria-describedby="upload-limit">Choose Files</button>
+                    <section id="upload-selection" class="selected-files" aria-labelledby="selection-title" hidden>
+                        <div class="section-row">
+                            <h3 id="selection-title">Selected Files to Send</h3>
+                            <button id="clear-selection" class="button secondary selection-clear" type="button">Clear</button>
+                        </div>
+                        <ul id="selected-files" class="file-list transfer-list" aria-labelledby="selection-title" role="list"></ul>
+                        <button id="confirm-upload" class="button primary full-width" type="button">Confirm &amp; Send</button>
+                    </section>
+                </div>
+                <div id="upload-progress" class="card upload-progress" hidden>
+                    <div id="upload-meter" class="upload-ring mono" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100">
+                        <svg viewBox="0 0 64 64" aria-hidden="true">
+                            <circle class="ring-track" cx="32" cy="32" r="26"/>
+                            <circle id="upload-ring-arc" class="ring-arc" cx="32" cy="32" r="26" transform="rotate(-90 32 32)"/>
+                        </svg>
+                        <span id="upload-percent" aria-hidden="true">—</span>
+                    </div>
+                    <div class="upload-info">
+                        <div class="section-row upload-top mono">
+                            <span id="upload-phase" class="upload-phase">UPLOADING</span>
+                            <span id="upload-speed" class="upload-speed">— MB/s</span>
+                        </div>
+                        <div class="upload-name-row">
+                            <strong id="upload-name" dir="auto"></strong>
+                            <span id="upload-more" class="mono" hidden></span>
+                        </div>
+                        <p id="upload-stats" class="upload-stats mono"></p>
+                    </div>
+                    <button id="cancel-upload" class="button secondary cancel-upload" type="button">Cancel upload</button>
+                </div>
+                <p id="upload-feedback" class="feedback" role="status"></p>
+                <section id="sent-session" class="card sent-session" aria-labelledby="sent-session-title" hidden>
+                    <h3 id="sent-session-title">Sent in This Session</h3>
+                    <ul id="session-sent-files" class="file-list transfer-list" aria-labelledby="sent-session-title" role="list"></ul>
+                </section>
+            </section>
+
+            <section class="portal-section files-section" aria-labelledby="files-title">
+                <div class="section-heading">
+                    <span class="eyebrow mono">02 / DOWNLOAD</span>
+                    <h2 id="files-title">Shared from Phone</h2>
+                    <p id="file-summary" class="mono" hidden></p>
+                </div>
+                <a id="download-all" class="button secondary full-width download-all" href="/api/download-zip" download hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
+                    Download All (.zip)
+                </a>
+                <div id="files-empty" class="card empty-files">
+                    <span class="icon-badge soft-badge" aria-hidden="true">
+                        <svg class="icon"><use href="#icon-files"/></svg>
+                    </span>
+                    <h3>No files shared yet</h3>
+                    <p>Queue and confirm the files to share in ShareLy on your phone.</p>
+                </div>
+                <ul id="files" class="file-list" aria-label="Shared files" role="list" hidden></ul>
+            </section>
+
+            <section class="portal-section clipboard-section" aria-labelledby="clipboard-title">
+                <div class="section-heading">
+                    <span class="eyebrow mono">03 / CLIPBOARD</span>
+                    <h2 id="clipboard-title">Quick Clipboard Sync</h2>
+                    <p>Pass a link or a quick note between your devices.</p>
+                </div>
+                <div class="card clipboard-card">
+                    <div class="incoming">
+                        <div class="section-row">
+                            <h3>From your phone</h3>
+                            <button id="copy" class="button secondary" type="button" disabled>
+                                <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>
+                                Copy
+                            </button>
+                        </div>
+                        <p id="incoming-empty">Text sent from your phone will appear here.</p>
+                        <pre id="incoming-text" aria-label="Text from your phone" aria-live="polite" dir="auto" tabindex="0" hidden></pre>
+                        <p id="copy-feedback" class="feedback" role="status"></p>
+                    </div>
+                    <form id="clipboard-form" method="post">
+                        <label for="outgoing">Message to your phone</label>
+                        <textarea id="outgoing" placeholder="Paste a link or type a note…" maxlength="4096" rows="2" required></textarea>
+                        <button id="send" class="button primary full-width" type="submit">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-send"/></svg>
+                            Send to Phone
+                        </button>
+                        <p id="send-feedback" class="feedback" role="status"></p>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="shell footer">Local HTTP isn’t encrypted. Use a network you trust.</footer>
+
+    <section id="pairing" class="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pair-title" aria-describedby="pair-description" hidden>
+        <div class="card pin-modal-card">
+            <span class="icon-badge soft-badge" aria-hidden="true">
+                <svg class="icon"><use href="#icon-lock"/></svg>
+            </span>
+            <span class="eyebrow mono">PIN PROTECTED</span>
+            <h2 id="pair-title">Unlock ShareLy</h2>
+            <p id="pair-description">Enter the 4-digit PIN shown in ShareLy on your phone.</p>
+            <form id="pair-form" method="post">
+                <label for="pin">4-digit PIN</label>
+                <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="0000" required autocomplete="off" aria-describedby="pair-feedback">
+                <button id="pair-submit" class="button primary full-width" type="submit">Unlock</button>
+                <p id="pair-feedback" class="feedback" role="status"></p>
+            </form>
+        </div>
+    </section>
+
+    <template id="file-row-template">
+        <li class="card file-item">
+            <span class="file-badge mono" aria-hidden="true"></span>
+            <div class="file-info">
+                <span class="file-name" dir="auto"></span>
+                <span class="file-size mono"></span>
+                <span class="file-install-hint" hidden>Split bundle · Install with ZArchiver or SAI</span>
+            </div>
+            <a class="button primary file-download" download>
+                <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>
+                Download
+            </a>
+        </li>
+    </template>
+    <template id="upload-row-template">
+        <li class="file-item transfer-item">
+            <span class="file-badge mono" aria-hidden="true"></span>
+            <div class="file-info">
+                <span class="file-name" dir="auto"></span>
+                <span class="file-size mono"></span>
+                <time class="sent-time mono" hidden></time>
+            </div>
+            <button class="button secondary transfer-remove" type="button" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg>
+            </button>
+            <span class="delivered-badge mono" hidden></span>
+        </li>
+    </template>
+    <p id="download-feedback" class="download-toast" role="status"></p>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.ShareLy" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+        <item name="android:colorBackground">@color/color_background</item>
+        <item name="android:windowBackground">@color/color_background</item>
+        <item name="android:statusBarColor">@color/color_background</item>
+        <item name="android:navigationBarColor">@color/color_background</item>
+        <item name="android:textColorPrimary">@color/color_text_primary</item>
+        <item name="android:textColorSecondary">@color/color_text_secondary</item>
+        <item name="android:textColorHint">@color/color_text_secondary</item>
+        <item name="android:textColorHighlight">@color/color_surface_elevated</item>
+        <item name="android:colorAccent">@color/color_primary</item>
+        <item name="colorAccent">@color/color_primary</item>
+        <item name="colorControlNormal">@color/color_text_secondary</item>
+        <item name="colorControlActivated">@color/color_primary</item>
+        <item name="colorControlHighlight">@color/color_surface_elevated</item>
+
+        <item name="colorPrimary">@color/color_primary</item>
+        <item name="colorPrimaryDark">@color/color_primary_pressed</item>
+        <item name="colorOnPrimary">@color/color_on_primary</item>
+        <item name="colorPrimaryContainer">@color/color_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/color_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/color_primary</item>
+        <item name="colorPrimaryFixed">@color/color_primary</item>
+        <item name="colorPrimaryFixedDim">@color/color_primary_pressed</item>
+        <item name="colorOnPrimaryFixed">@color/color_on_primary</item>
+        <item name="colorOnPrimaryFixedVariant">@color/color_on_primary</item>
+        <item name="colorSecondary">@color/color_amber</item>
+        <item name="colorOnSecondary">@color/color_on_amber</item>
+        <item name="colorSecondaryContainer">@color/color_amber_container</item>
+        <item name="colorOnSecondaryContainer">@color/color_on_amber_container</item>
+        <item name="colorSecondaryFixed">@color/color_amber_container</item>
+        <item name="colorSecondaryFixedDim">@color/color_amber</item>
+        <item name="colorOnSecondaryFixed">@color/color_on_amber</item>
+        <item name="colorOnSecondaryFixedVariant">@color/color_on_amber_container</item>
+        <item name="colorTertiary">@color/color_primary</item>
+        <item name="colorOnTertiary">@color/color_on_primary</item>
+        <item name="colorTertiaryContainer">@color/color_surface_elevated</item>
+        <item name="colorOnTertiaryContainer">@color/color_text_primary</item>
+        <item name="colorTertiaryFixed">@color/color_surface_elevated</item>
+        <item name="colorTertiaryFixedDim">@color/color_surface_elevated</item>
+        <item name="colorOnTertiaryFixed">@color/color_text_primary</item>
+        <item name="colorOnTertiaryFixedVariant">@color/color_text_secondary</item>
+
+        <item name="colorOnBackground">@color/color_text_primary</item>
+        <item name="colorSurface">@color/color_background</item>
+        <item name="colorOnSurface">@color/color_text_primary</item>
+        <item name="colorSurfaceVariant">@color/color_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/color_text_secondary</item>
+        <item name="colorSurfaceInverse">@color/color_text_primary</item>
+        <item name="colorOnSurfaceInverse">@color/color_background</item>
+        <item name="colorSurfaceBright">@color/color_surface_bright</item>
+        <item name="colorSurfaceDim">@color/color_surface_dim</item>
+        <item name="colorSurfaceContainerLowest">@color/color_surface_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/color_surface</item>
+        <item name="colorSurfaceContainer">@color/color_surface_elevated</item>
+        <item name="colorSurfaceContainerHigh">@color/color_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/color_surface_highest</item>
+        <item name="colorOutline">@color/color_input_border</item>
+        <item name="colorOutlineVariant">@color/color_outline_variant</item>
+        <item name="colorError">@color/color_danger</item>
+        <item name="colorOnError">@color/color_on_danger</item>
+        <item name="colorErrorContainer">@color/color_danger_container</item>
+        <item name="colorOnErrorContainer">@color/color_on_danger_container</item>
+        <item name="elevationOverlayEnabled">false</item>
+
+        <item name="android:buttonStyle">@style/Widget.ShareLy.Button</item>
+        <item name="buttonStyle">@style/Widget.ShareLy.Button</item>
+        <item name="materialButtonStyle">@style/Widget.ShareLy.Button</item>
+        <item name="imageButtonStyle">@style/Widget.ShareLy.IconButton</item>
+        <item name="android:editTextStyle">@style/Widget.ShareLy.Input</item>
+        <item name="editTextStyle">@style/Widget.ShareLy.Input</item>
+        <item name="materialCardViewStyle">@style/Widget.ShareLy.MaterialCard</item>
+        <item name="switchStyle">@style/Widget.ShareLy.Switch</item>
+        <item name="materialSwitchStyle">@style/Widget.ShareLy.MaterialSwitch</item>
+    </style>
+
+    <style name="Theme.ShareLy" parent="Base.Theme.ShareLy">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+    <style name="Theme.ShareLy.Popup" parent="Theme.ShareLy">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowElevation">0dp</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.72</item>
+        <item name="android:windowAnimationStyle">@style/Animation.ShareLy.Popup</item>
+        <item name="android:windowSoftInputMode">adjustResize|stateAlwaysHidden</item>
+    </style>
+
+    <style name="Animation.ShareLy.Popup" parent="">
+        <item name="android:windowEnterAnimation">@anim/popup_enter</item>
+        <item name="android:windowExitAnimation">@anim/popup_exit</item>
+    </style>
+</resources>

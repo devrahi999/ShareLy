@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Widget.ShareLy.Card"
+    android:layout_marginTop="12dp" android:visibility="gone">
+
+    <LinearLayout style="@style/Widget.ShareLy.Row">
+        <TextView android:id="@+id/sessionStatus" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+        <com.sharely.share.ui.view.SmartWaveLoader android:id="@+id/connectingWave"
+            android:layout_width="30dp" android:layout_height="24dp" android:layout_marginStart="8dp"
+            android:importantForAccessibility="no" android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/completedDevices" style="@style/Widget.ShareLy.LegalBody"
+        android:textColor="@color/color_telemetry" android:visibility="gone" />
+    <LinearLayout android:id="@+id/telemetry" style="@style/Widget.ShareLy.Row" android:layout_marginTop="12dp"
+        android:visibility="gone">
+        <FrameLayout android:layout_width="68dp" android:layout_height="68dp">
+            <com.sharely.share.ui.view.TransferRingView android:id="@+id/progressRing"
+                android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/progressPercent" android:layout_width="60dp" android:layout_height="wrap_content"
+                android:layout_gravity="center" android:gravity="center" android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" android:textColor="@color/color_text_primary" />
+        </FrameLayout>
+
+        <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_marginStart="12dp">
+            <TextView android:id="@+id/progressPeer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:maxLines="1" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall"
+                android:textColor="@color/color_telemetry" android:visibility="gone" />
+            <TextView android:id="@+id/fileIndex" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />
+            <TextView android:id="@+id/currentFile" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+            <TextView android:id="@+id/progressBytes" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />
+            <TextView android:id="@+id/progressSpeed" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall"
+                android:textColor="@color/color_telemetry" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:id="@+id/verifiedBadge" style="@style/Widget.ShareLy.Pill"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:background="@drawable/bg_pill_emerald" android:drawableStart="@drawable/ic_check"
+        android:drawablePadding="6dp" android:drawableTint="@color/color_on_primary"
+        android:text="@string/online_verified" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall"
+        android:textColor="@color/color_on_primary" android:visibility="gone" />
+    <TextView android:id="@+id/sessionError" style="@style/Widget.ShareLy.LegalBody"
+        android:accessibilityLiveRegion="polite" android:textColor="@color/color_danger" android:visibility="gone" />
+    <androidx.appcompat.widget.AppCompatButton android:id="@+id/cancelSession" style="@style/Widget.ShareLy.Button.Raised"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:text="@string/cancel" android:textColor="@color/color_danger" android:visibility="gone" />
+</LinearLayout>

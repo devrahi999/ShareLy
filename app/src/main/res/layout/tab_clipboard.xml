@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.ShareLy.TabScroll">
+    <LinearLayout style="@style/Widget.ShareLy.TabContent">
+        <LinearLayout style="@style/Widget.ShareLy.Column" android:paddingTop="8dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/clipboard_eyebrow" android:textAppearance="@style/TextAppearance.ShareLy.Eyebrow" />
+            <LinearLayout style="@style/Widget.ShareLy.Row">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:accessibilityHeading="true" android:text="@string/clipboard"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
+                <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/closeClipboardButton" style="@style/Widget.ShareLy.IconButton"
+                    android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+                    android:contentDescription="@string/close_clipboard" app:srcCompat="@drawable/ic_close" />
+            </LinearLayout>
+            <TextView android:id="@+id/clipboardIntro" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/clipboard_intro" android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.ShareLy.Card">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/clipboard_composer" android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/clipboardInput"
+                style="@style/Widget.ShareLy.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="top|start"
+                android:hint="@string/clipboard_input_hint"
+                android:imeOptions="flagNoExtractUi"
+                android:inputType="textMultiLine"
+                android:maxLength="4096"
+                android:maxLines="6"
+                android:minLines="3" />
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/sendButton"
+                style="@style/Widget.ShareLy.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="10dp"
+                android:minWidth="92dp"
+                android:text="@string/send" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.ShareLy.Card" android:background="@drawable/bg_surface_elevated">
+            <LinearLayout style="@style/Widget.ShareLy.Row">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:accessibilityHeading="true" android:text="@string/incoming_text"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/copyIncomingButton"
+                    style="@style/Widget.ShareLy.Button.Secondary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/copy_incoming_text"
+                    android:enabled="false"
+                    android:text="@string/copy" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/incomingBody" style="@style/Widget.ShareLy.Column" android:layout_marginTop="4dp">
+                <LinearLayout
+                    android:id="@+id/incomingSkeleton"
+                    style="@style/Widget.ShareLy.Column"
+                    android:background="@drawable/bg_card_solid"
+                    android:padding="14dp"
+                    android:visibility="gone">
+                    <com.sharely.share.ui.view.SkeletonShimmerView
+                        android:layout_width="match_parent" android:layout_height="15dp" android:importantForAccessibility="no" />
+                    <com.sharely.share.ui.view.SkeletonShimmerView
+                        android:layout_width="132dp" android:layout_height="15dp" android:layout_marginTop="8dp"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/incomingEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/incoming_text_placeholder"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+                <TextView
+                    android:id="@+id/incomingText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:ellipsize="end"
+                    android:maxLines="9"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Body"
+                    android:textColor="@color/color_text_primary"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

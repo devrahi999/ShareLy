@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Widget.ShareLy.Column">
+    <LinearLayout style="@style/Widget.ShareLy.Row">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/pickPhotos" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/stage_photos" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/pickVideos" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+            android:text="@string/stage_videos" />
+    </LinearLayout>
+    <LinearLayout style="@style/Widget.ShareLy.Row" android:layout_marginTop="8dp">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/pickDocuments" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/stage_documents" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/pickArchives" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+            android:text="@string/stage_archives" />
+    </LinearLayout>
+</LinearLayout>

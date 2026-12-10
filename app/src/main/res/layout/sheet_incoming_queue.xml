@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.ShareLy.Column"
+    android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
+    android:padding="16dp">
+
+    <LinearLayout style="@style/Widget.ShareLy.Row">
+        <TextView android:id="@+id/inboxTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:accessibilityHeading="true" android:text="@string/incoming_queue_title"
+            android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/closeButton" style="@style/Widget.ShareLy.IconButton"
+            android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+            android:background="@drawable/bg_button_raised" android:contentDescription="@string/close_popup" app:srcCompat="@drawable/ic_close" />
+    </LinearLayout>
+    <TextView android:id="@+id/queueHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:text="@string/incoming_queue_hint" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+
+    <LinearLayout android:id="@+id/selectBar" style="@style/Widget.ShareLy.Row"
+        android:layout_marginTop="10dp" android:layout_marginBottom="8dp" android:background="@drawable/bg_pill_low"
+        android:paddingStart="12dp" android:paddingEnd="4dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+        <TextView android:id="@+id/senderLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginEnd="6dp" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/selectAll" style="@style/Widget.ShareLy.Button.Pill"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/incoming_select_all" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/incomingList" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:overScrollMode="never" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        <TextView android:id="@+id/emptyLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:gravity="center" android:text="@string/incoming_queue_empty"
+            android:textAppearance="@style/TextAppearance.ShareLy.Body" android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout android:id="@+id/actions" style="@style/Widget.ShareLy.Row" android:layout_marginTop="8dp">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/declineButton" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:enabled="false"
+            android:text="@string/incoming_decline" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/saveButton" style="@style/Widget.ShareLy.Button"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.7" android:layout_marginStart="8dp"
+            android:enabled="false" android:text="@string/incoming_save_all" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/Widget.ShareLy.Column">
+
+    <LinearLayout android:id="@+id/codeCard" style="@style/Widget.ShareLy.Card"
+        android:layout_marginTop="12dp" android:background="@drawable/bg_online_room" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+            android:importantForAccessibility="no" android:text="@string/online_code_label"
+            android:textAppearance="@style/TextAppearance.ShareLy.Eyebrow" />
+        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/activeCode"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:fontFamily="@font/jetbrains_mono_bold" android:gravity="center" android:includeFontPadding="false"
+            android:letterSpacing="0.11" android:maxLines="1" android:textColor="@color/color_telemetry"
+            android:textDirection="ltr" android:textSize="36sp" app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="22sp" app:autoSizeMaxTextSize="36sp" app:autoSizeStepGranularity="1sp"
+            app:fontFamily="@font/jetbrains_mono_bold" />
+        <LinearLayout style="@style/Widget.ShareLy.Row" android:baselineAligned="false" android:layout_marginTop="10dp">
+            <TextView android:id="@+id/receiverLimitPill" style="@style/Widget.ShareLy.Pill"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:gravity="center" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+            <TextView android:id="@+id/countdown" style="@style/Widget.ShareLy.Pill"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.65"
+                android:layout_marginStart="6dp" android:gravity="center" android:textColor="@color/color_amber_text"
+                android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+        </LinearLayout>
+        <TextView android:id="@+id/joinStatus" style="@style/Widget.ShareLy.LegalBody"
+            android:gravity="center" android:textColor="@color/color_amber_text" android:visibility="gone" />
+        <TextView android:id="@+id/liveDevices" style="@style/Widget.ShareLy.LegalBody"
+            android:gravity="center" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+
+        <LinearLayout android:id="@+id/codeActions" style="@style/Widget.ShareLy.Row" android:layout_marginTop="12dp">
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/copyCode" style="@style/Widget.ShareLy.Button.Secondary"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/online_copy_code" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/shareCode" style="@style/Widget.ShareLy.Button.Raised"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="8dp" android:text="@string/online_share_code" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/cancelRoom" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:text="@string/online_stop_session" android:textColor="@color/color_danger" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/Widget.ShareLy.Card" android:layout_marginTop="12dp">
+        <LinearLayout style="@style/Widget.ShareLy.Row">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:accessibilityHeading="true" android:text="@string/online_queue_title"
+                android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+            <TextView android:id="@+id/onlineQueueSummary" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:gravity="end" android:maxWidth="164dp"
+                android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/queueControls" style="@style/Widget.ShareLy.Row" android:layout_marginTop="10dp">
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/addFiles" style="@style/Widget.ShareLy.Button.Secondary"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:contentDescription="@string/online_pick_title" android:text="@string/online_add_files" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/addApps" style="@style/Widget.ShareLy.Button.Secondary"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="8dp" android:contentDescription="@string/app_transfer_card_description"
+                android:text="@string/online_add_apps" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/onlineQueueEmpty" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/online_queue_hint"
+            android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+        <LinearLayout android:id="@+id/onlineQueuePreview" style="@style/Widget.ShareLy.Column" android:layout_marginTop="10dp"
+            android:visibility="gone" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/manageQueue" style="@style/Widget.ShareLy.Button.Secondary"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
+            android:text="@string/manage_queue" android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/generateCard" style="@style/Widget.ShareLy.Card"
+        android:layout_marginTop="12dp" android:background="@drawable/bg_online_room">
+        <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/online_generate_title"
+            android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+        <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/online_generate_note" />
+        <include android:id="@+id/optionsPanel" layout="@layout/panel_online_options" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/generateCode" style="@style/Widget.ShareLy.Button"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:enabled="false" android:text="@string/online_generate" />
+    </LinearLayout>
+</LinearLayout>

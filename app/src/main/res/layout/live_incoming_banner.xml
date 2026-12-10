@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.ShareLy.Row"
+    android:accessibilityLiveRegion="polite"
+    android:background="@drawable/bg_surface_popup"
+    android:elevation="4dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="2dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:visibility="gone">
+
+    <ImageView style="@style/Widget.ShareLy.TileBadge" android:layout_width="32dp" android:layout_height="32dp"
+        android:importantForAccessibility="no" android:src="@drawable/ic_download" />
+    <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_marginStart="8dp" android:layout_marginEnd="8dp">
+        <TextView android:id="@+id/incomingSender" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+        <TextView android:id="@+id/incomingSummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="2" android:textDirection="firstStrong"
+            android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+    </LinearLayout>
+    <androidx.appcompat.widget.AppCompatButton android:id="@+id/incomingAction" style="@style/Widget.ShareLy.Button"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingEnd="10dp"
+        android:maxWidth="106dp" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+    <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/dismissIncoming" style="@style/Widget.ShareLy.IconButton"
+        android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+        android:background="@drawable/bg_pill_choice" android:contentDescription="@string/incoming_banner_dismiss"
+        android:tooltipText="@string/incoming_banner_dismiss" app:srcCompat="@drawable/ic_close" app:tint="@color/color_text_secondary" />
+</LinearLayout>

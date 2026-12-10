@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/Widget.ShareLy.Card"
+    android:layout_marginTop="12dp" android:background="@drawable/bg_online_room" android:visibility="gone">
+
+    <TextView style="@style/Widget.ShareLy.LegalHeading" android:labelFor="@+id/codeInput" android:text="@string/online_enter_code"
+        android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+    <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/online_enter_hint" />
+
+    <LinearLayout style="@style/Widget.ShareLy.Row" android:layout_marginTop="12dp">
+        <androidx.appcompat.widget.AppCompatEditText android:id="@id/codeInput" style="@style/Widget.ShareLy.Input"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/bg_online_input" android:digits="0123456789" android:fontFamily="@font/jetbrains_mono_medium"
+            android:gravity="center" android:hint="@string/online_otp_placeholder" android:imeOptions="actionDone|flagNoPersonalizedLearning"
+            android:importantForAutofill="no" android:inputType="number" android:letterSpacing="0.12" android:maxLength="6"
+            android:minHeight="56dp" android:paddingStart="8dp" android:paddingEnd="8dp" android:saveEnabled="false" android:selectAllOnFocus="true"
+            android:singleLine="true" android:textDirection="ltr" android:textSize="22sp" app:fontFamily="@font/jetbrains_mono_medium" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/pasteCode" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+            android:text="@string/online_paste" />
+    </LinearLayout>
+    <TextView android:id="@+id/inputMessage" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" android:textColor="@color/color_danger"
+        android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" android:visibility="gone" />
+    <androidx.appcompat.widget.AppCompatButton android:id="@+id/connectReceive" style="@style/Widget.ShareLy.Button"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:text="@string/online_connect_receive" />
+</LinearLayout>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.ShareLy.Row"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_app_picker_row"
+    android:defaultFocusHighlightEnabled="false"
+    android:focusable="true"
+    android:importantForAccessibility="yes"
+    android:minHeight="64dp"
+    android:padding="12dp">
+
+    <ImageView
+        android:id="@+id/appIcon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        style="@style/Widget.ShareLy.Column"
+        android:layout_width="0dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:importantForAccessibility="noHideDescendants">
+        <TextView
+            android:id="@+id/appName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/appMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/splitBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_app_split_badge"
+        android:importantForAccessibility="no"
+        android:paddingStart="8dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp"
+        android:text="@string/app_transfer_split"
+        android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall"
+        android:textColor="@color/color_amber_text"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/checkCircle"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:background="@drawable/bg_pill_raised"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        app:tint="@color/color_on_primary" />
+</LinearLayout>

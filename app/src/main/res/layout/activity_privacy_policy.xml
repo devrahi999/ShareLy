@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/legal_screen_toolbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/dashboard_max_width" />
+
+    <androidx.core.widget.NestedScrollView
+        style="@style/Widget.ShareLy.TabScroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/toolbar"
+        app:layout_constraintStart_toStartOf="@id/toolbar"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <LinearLayout style="@style/Widget.ShareLy.TabContent">
+
+            <TextView
+                style="@style/Widget.ShareLy.Pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/privacy_effective_date"
+                android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/privacy_network_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/privacy_network_body" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/privacy_online_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/privacy_online_body" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/privacy_tracking_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/privacy_tracking_body" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/privacy_storage_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/privacy_storage_body" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/privacy_permissions_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/privacy_permissions_body" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/privacy_history_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/privacy_history_body" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

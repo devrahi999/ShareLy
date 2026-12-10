@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.ShareLy.Column"
+    android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="16dp">
+
+    <LinearLayout style="@style/Widget.ShareLy.Row" android:layout_marginBottom="10dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/app_transfer"
+            android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
+
+        <TextView
+            android:id="@+id/selectedCount"
+            style="@style/Widget.ShareLy.Pill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/bg_pill_raised"
+            android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall"
+            android:textColor="@color/color_text_primary" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/closeButton"
+            style="@style/Widget.ShareLy.IconButton"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/app_transfer_close"
+            app:srcCompat="@drawable/ic_close" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/searchInput"
+            style="@style/Widget.ShareLy.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_app_search"
+            android:hint="@string/app_transfer_search"
+            android:imeOptions="actionSearch|flagNoExtractUi"
+            android:importantForAutofill="no"
+            android:inputType="text|textNoSuggestions"
+            android:minHeight="52dp"
+            android:paddingStart="44dp"
+            android:paddingEnd="56dp"
+            android:singleLine="true" />
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="14dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_search" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/clearSearchButton"
+            style="@style/Widget.ShareLy.IconButton"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="3dp"
+            android:contentDescription="@string/app_transfer_clear_search"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_close" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp"
+        android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/appList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never"
+            android:visibility="gone"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <LinearLayout
+            android:id="@+id/appSkeleton"
+            style="@style/Widget.ShareLy.Column"
+            android:contentDescription="@string/app_transfer_loading"
+            android:importantForAccessibility="yes">
+            <com.sharely.share.ui.view.SkeletonShimmerView
+                android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginBottom="8dp" />
+            <com.sharely.share.ui.view.SkeletonShimmerView
+                android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginBottom="8dp" />
+            <com.sharely.share.ui.view.SkeletonShimmerView android:layout_width="match_parent" android:layout_height="64dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/appListMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:padding="16dp"
+            android:textAppearance="@style/TextAppearance.ShareLy.Body"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/addAppsButton"
+        style="@style/Widget.ShareLy.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:enabled="false"
+        android:minHeight="52dp"
+        android:textStyle="bold" />
+</LinearLayout>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/legal_screen_toolbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/dashboard_max_width" />
+
+    <androidx.core.widget.NestedScrollView
+        style="@style/Widget.ShareLy.TabScroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/toolbar"
+        app:layout_constraintStart_toStartOf="@id/toolbar"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <LinearLayout style="@style/Widget.ShareLy.TabContent">
+
+            <LinearLayout
+                style="@style/Widget.ShareLy.Card"
+                android:layout_marginTop="0dp"
+                android:gravity="center_horizontal"
+                android:padding="20dp">
+
+                <ImageView
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:background="@drawable/bg_brand_badge"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/logo_sly" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:accessibilityHeading="true"
+                    android:gravity="center"
+                    android:text="@string/app_name"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Display"
+                    tools:targetApi="28" />
+
+                <TextView
+                    android:id="@+id/versionBadge"
+                    style="@style/Widget.ShareLy.Pill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall"
+                    android:textColor="@color/color_telemetry" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="@string/about_tagline"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_offline_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_offline_body" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_online_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_online_body" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_quality_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_quality_body" />
+            </LinearLayout>
+
+            <TextView style="@style/Widget.ShareLy.LegalHeading" android:layout_marginTop="20dp"
+                android:text="@string/about_how_title" android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_how_local_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_how_local_steps" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_how_online_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_how_online_steps" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_how_files_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_how_files_list" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/shareAppButton"
+                style="@style/Widget.ShareLy.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="54dp"
+                android:text="@string/about_share_action" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

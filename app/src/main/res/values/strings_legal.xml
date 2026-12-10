@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_legal_section">About &amp; Legal</string>
+    <string name="about_sharely">About ShareLy</string>
+    <string name="about_title">About</string>
+    <string name="about_version">v%1$s</string>
+    <string name="about_tagline">Share files nearby or online without losing quality.</string>
+    <string name="about_offline_title">Offline Wi-Fi &amp; Hotspot Transfer</string>
+    <string name="about_offline_body">Send and receive files over the same Wi-Fi or hotspot, even without internet. The other device only needs a browser on Android, iPhone, Windows, or Mac.</string>
+    <string name="about_online_title">Online Sharing</string>
+    <string name="about_online_body">Send files to someone who has ShareLy. They enter your six-digit code, and nothing is sent until you approve the request. Files are encrypted between the two devices and aren’t stored in the cloud.</string>
+    <string name="about_quality_title">Original Quality &amp; App Transfer</string>
+    <string name="about_quality_body">Send photos, 4K videos, documents, and installed Android apps as they are. ShareLy doesn’t shrink your files or lower their quality.</string>
+    <string name="about_how_title">How It Works</string>
+    <string name="about_how_local_title">Local Wi-Fi &amp; Hotspot Transfer (Offline)</string>
+    <string name="about_how_local_steps">1. Connect both devices to the same Wi-Fi, or turn on your phone’s hotspot and join it from the other device.\n\n2. Open <b>Send</b>, choose your files or apps, and tap <b>Share queued files</b>, then <b>Confirm &amp; Share</b>.\n\n3. From <b>Home</b>, show the QR code or copy the local address. Scan the code on another ShareLy phone, or open the address in a browser on Android, iPhone, Windows, or Mac.\n\n4. Download or upload at the speed of your Wi-Fi without using any mobile internet data for the transfer.</string>
+    <string name="about_how_online_title">Online Direct Transfer (Anywhere)</string>
+    <string name="about_how_online_steps">1. Open <b>Online</b>, pick files or apps, and choose a device limit and code timer.\n\n2. Tap <b>Generate 6-Digit OTP</b> and share the one-time code with the people you want to send to.\n\n3. On their Android phone, they open ShareLy and enter the six-digit code in <b>Online → Receive Online</b>.\n\n4. Tap <b>Allow &amp; Send</b> for each person you recognize. Files stay end-to-end encrypted and travel directly between devices whenever possible, even across long distances.</string>
+    <string name="about_how_files_title">What You Can Transfer</string>
+    <string name="about_how_files_list">• <b>Photos &amp; RAW images:</b> Full resolution, no compression.\n\n• <b>4K videos &amp; movies:</b> Stream large, multi-gigabyte files without shrinking them.\n\n• <b>Documents &amp; archives:</b> PDF, DOCX, XLSX, ZIP, RAR, and more.\n\n• <b>Installed apps &amp; APKs:</b> Use App Transfer to share installed Android apps, without app data or settings.\n\n• <b>Instant clipboard text:</b> Copy and send links or notes through the local portal.</string>
+    <string name="about_share_action">Share ShareLy App</string>
+    <string name="about_share_message">Try ShareLy to share files nearby over Wi-Fi or hotspot, or across any distance with a one-time code.\n\n%1$s</string>
+    <string name="about_share_unavailable">No app is available to share this link.</string>
+
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="privacy_effective_date">Effective December 10, 2026</string>
+    <string name="privacy_network_title">1. Local Wi-Fi &amp; Hotspot Sharing</string>
+    <string name="privacy_network_body">When you share nearby, your files and clipboard messages stay on your Wi-Fi or hotspot. No internet connection or outside service is used. Clipboard messages are cleared when you stop sharing. A PIN limits who can open your sharing page, but it doesn’t encrypt nearby transfers. Share only on networks you trust.</string>
+    <string name="privacy_online_title">2. Sharing Over the Internet</string>
+    <string name="privacy_online_body">To share online, each receiver enters a six-digit code and the sender approves each request. The sender sets the device limit and how long the code can accept requests, and can stop the session at any time. Files are encrypted from one device to the other (end-to-end encryption) and never stored in the cloud. The services that help connect you use details like your device name and internet address, not your file names. If the devices can’t connect directly, a service may pass the encrypted files along without being able to read them. Share the code only with the people you intend to send to. ShareLy doesn’t verify device names.</string>
+    <string name="privacy_tracking_title">3. No Tracking or Ads</string>
+    <string name="privacy_tracking_body">ShareLy has no ads and doesn’t collect usage statistics, advertising IDs, or tracking data. There’s no personal account to create. Online Transfer uses an anonymous ID to help connect you without asking you to sign up.</string>
+    <string name="privacy_storage_title">4. Saving and Reviewing Files</string>
+    <string name="privacy_storage_body">Received files you save go only to Downloads/ShareLy on your device. With Auto-Save off, files wait privately on your phone for review. ShareLy deletes the temporary copy as soon as you save or decline a file. Unreviewed nearby files are cleared when you stop nearby sharing. Unreviewed online files are cleared when the app restarts. You can delete saved files in your Files app.</string>
+    <string name="privacy_permissions_title">5. What ShareLy Needs Access To</string>
+    <string name="privacy_permissions_body"><b>Wi-Fi &amp; Network:</b> Connects devices on your Wi-Fi or hotspot, or over the internet for online transfers.\n\n<b>Notifications:</b> ShareLy can keep transferring when your screen is off. A notification shows when sharing is active and lets you stop it.\n\n<b>Camera (optional):</b> Used only when you scan a QR code to connect nearby devices.\n\n<b>Installed Apps (optional):</b> Used only when you choose App Transfer to share an installed app with another Android phone. Your app data and settings aren’t shared.\n\n<b>Saving &amp; Installing:</b> Older Android phones may ask for permission to save to Downloads. Android asks for your approval before installing a received app.</string>
+    <string name="privacy_history_title">6. On-Device History</string>
+    <string name="privacy_history_body">Transfer History stays on your phone. It records what you shared, when, and the browser or device name. Clear it anytime with Settings → Clear Transfer History. Clearing History doesn’t delete your saved files.</string>
+</resources>

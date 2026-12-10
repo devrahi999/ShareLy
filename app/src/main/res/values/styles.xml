@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="TextAppearance.ShareLy.Brand" parent="TextAppearance.ShareLy.Title">
+        <item name="android:fontFamily">@font/syne_bold</item>
+        <item name="fontFamily">@font/syne_bold</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:letterSpacing">-0.009</item>
+        <item name="lineHeight">28sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.Display" parent="TextAppearance.ShareLy.Brand">
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">-0.014</item>
+        <item name="lineHeight">34sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/syne_semibold</item>
+        <item name="fontFamily">@font/syne_semibold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:letterSpacing">-0.006</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="lineHeight">22sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/jakarta_regular</item>
+        <item name="fontFamily">@font/jakarta_regular</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/color_text_secondary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="lineHeight">21sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.BodySmall" parent="TextAppearance.ShareLy.Body">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.008</item>
+        <item name="lineHeight">18sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.007</item>
+        <item name="lineHeight">18sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.ItemTitle" parent="TextAppearance.ShareLy.Label">
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.Action" parent="TextAppearance.ShareLy.Label" />
+
+    <style name="TextAppearance.ShareLy.LabelSmall" parent="TextAppearance.ShareLy.Label">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.025</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.Code" parent="TextAppearance.ShareLy.Body">
+        <item name="android:fontFamily">@font/jetbrains_mono_medium</item>
+        <item name="fontFamily">@font/jetbrains_mono_medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">-0.013</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.CodeSmall" parent="TextAppearance.ShareLy.Code">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+
+    <style name="TextAppearance.ShareLy.Eyebrow" parent="TextAppearance.ShareLy.LabelSmall">
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/color_text_secondary</item>
+    </style>
+
+    <style name="Widget.ShareLy.Column" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="Widget.ShareLy.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:baselineAligned">false</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <style name="Widget.ShareLy.TabContent" parent="Widget.ShareLy.Column">
+        <item name="android:paddingStart">@dimen/page_margin</item>
+        <item name="android:paddingEnd">@dimen/page_margin</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">16dp</item>
+    </style>
+
+    <style name="Widget.ShareLy.TabScroll" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:fillViewport">true</item>
+        <item name="android:overScrollMode">never</item>
+    </style>
+
+    <style name="Widget.ShareLy.Tile" parent="Widget.ShareLy.Column">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_tonal_row</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <!-- These tonal backgrounds provide their own focus states. The default highlight was added in API 26. -->
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:importantForAccessibility">yes</item>
+    </style>
+
+    <style name="Widget.ShareLy.TileLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:textAppearance">@style/TextAppearance.ShareLy.ItemTitle</item>
+    </style>
+
+    <style name="Widget.ShareLy.TileBadge" parent="">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:background">@drawable/bg_circle_green</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:contentDescription">@null</item>
+        <item name="android:tint">@color/color_on_primary_container</item>
+    </style>
+
+    <style name="Widget.ShareLy.Card" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/spacing_card</item>
+        <item name="android:background">@drawable/bg_card_solid</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">@dimen/spacing_card</item>
+    </style>
+
+    <style name="Widget.ShareLy.Pill" parent="">
+        <item name="android:background">@drawable/bg_pill_elevated</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+
+    <style name="Widget.ShareLy.ChoiceBar" parent="Widget.ShareLy.Row">
+        <item name="android:background">@drawable/bg_pill_low</item>
+        <item name="android:padding">4dp</item>
+    </style>
+
+    <style name="Widget.ShareLy.SectionLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.ShareLy.Eyebrow</item>
+    </style>
+
+    <style name="Widget.ShareLy.SettingsRow" parent="Widget.ShareLy.Row">
+        <item name="android:background">@drawable/bg_card_solid</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+
+    <style name="Widget.ShareLy.SettingsLink" parent="Widget.ShareLy.SettingsRow">
+        <item name="android:background">@drawable/bg_tonal_row</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
+        <item name="android:focusable">true</item>
+        <item name="android:importantForAccessibility">yes</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="drawableEndCompat">@drawable/ic_chevron</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textAppearance">@style/TextAppearance.ShareLy.ItemTitle</item>
+    </style>
+
+    <style name="Widget.ShareLy.LegalHeading" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.ShareLy.ItemTitle</item>
+    </style>
+
+    <style name="Widget.ShareLy.LegalBody" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.ShareLy.Body</item>
+    </style>
+
+    <style name="Widget.ShareLy.OnboardingCard" parent="Widget.ShareLy.Row">
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/bg_card_solid</item>
+        <item name="android:padding">14dp</item>
+    </style>
+
+    <style name="Widget.ShareLy.FileBadge" parent="">
+        <item name="android:layout_width">42dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:background">@drawable/bg_tag_green</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.ShareLy.CodeSmall</item>
+        <item name="android:textColor">@color/color_on_primary_container</item>
+        <item name="android:textSize">11sp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">8sp</item>
+        <item name="autoSizeMaxTextSize">11sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
+    </style>
+
+    <style name="Widget.ShareLy.Button" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:foreground">@null</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:minWidth">@dimen/touch_target</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.ShareLy.Action</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/button_primary_text</item>
+    </style>
+
+    <style name="Widget.ShareLy.Button.Secondary">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:textColor">@color/button_secondary_text</item>
+    </style>
+
+    <style name="Widget.ShareLy.Button.Raised" parent="Widget.ShareLy.Button.Secondary">
+        <item name="android:background">@drawable/bg_button_raised</item>
+    </style>
+
+    <style name="Widget.ShareLy.Button.Pill">
+        <item name="android:background">@drawable/bg_pill_choice</item>
+        <item name="android:textColor">@color/choice_text</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+    </style>
+
+    <style name="Widget.ShareLy.Button.PortChoice" parent="Widget.ShareLy.Button.Pill">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:fontFamily">@font/jetbrains_mono_medium</item>
+        <item name="fontFamily">@font/jetbrains_mono_medium</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.ShareLy.CodeSmall</item>
+    </style>
+
+    <style name="Widget.ShareLy.Button.RoomChoice" parent="Widget.ShareLy.Button.Pill">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="Widget.ShareLy.IconButton" parent="Widget.AppCompat.ImageButton">
+        <item name="android:background">@drawable/bg_button_secondary</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:minWidth">@dimen/touch_target</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="Widget.ShareLy.Input" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bg_input_field</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:fontFamily">@font/jakarta_regular</item>
+        <item name="fontFamily">@font/jakarta_regular</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/color_text_primary</item>
+        <item name="android:textColorHint">@color/color_text_secondary</item>
+        <item name="android:textColorHighlight">@color/color_surface_elevated</item>
+    </style>
+
+    <style name="Widget.ShareLy.MaterialCard" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/color_surface</item>
+        <item name="cardCornerRadius">@dimen/radius_card</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="ThemeOverlay.ShareLy.FileQueue" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.ShareLy.FileQueue</item>
+    </style>
+
+    <style name="Widget.ShareLy.FileQueue" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="android:elevation">0dp</item>
+        <item name="backgroundTint">@color/color_surface_elevated</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.ShareLy.FileQueue</item>
+        <item name="paddingBottomSystemWindowInsets">true</item>
+        <item name="shouldRemoveExpandedCorners">false</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.ShareLy.FileQueue" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+        <item name="cornerSizeTopLeft">@dimen/radius_popup</item>
+        <item name="cornerSizeTopRight">@dimen/radius_popup</item>
+    </style>
+
+    <style name="ThemeOverlay.ShareLy.InstalledApps" parent="ThemeOverlay.ShareLy.FileQueue">
+        <item name="bottomSheetStyle">@style/Widget.ShareLy.InstalledApps</item>
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Widget.ShareLy.InstalledApps" parent="Widget.ShareLy.FileQueue">
+        <item name="backgroundTint">@color/color_surface</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
+    </style>
+
+    <!-- Fallbacks for library widgets; the dashboard uses SolidPillToggle. -->
+    <style name="Widget.ShareLy.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:background">@null</item>
+        <item name="useMaterialThemeColors">false</item>
+        <item name="thumbTint">@color/switch_thumb_solid</item>
+        <item name="trackTint">@color/switch_track_solid</item>
+    </style>
+
+    <style name="Widget.ShareLy.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:background">@null</item>
+        <item name="thumbTint">@color/switch_thumb_solid</item>
+        <item name="trackTint">@color/switch_track_solid</item>
+        <item name="trackDecoration">@null</item>
+    </style>
+</resources>
