@@ -1,6 +1,7 @@
 package com.sharely.share.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.annotation.MainThread
 import androidx.appcompat.app.AppCompatDelegate
 import java.security.SecureRandom
@@ -9,15 +10,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** Preferences are updated by UI actions; the server reads immutable settings snapshots. */
-class SettingsManager(context: Context) {
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+class SettingsManager internal constructor(
+    private val prefs: SharedPreferences,
+    legacyPreferences: () -> SharedPreferences,
+) {
+    constructor(context: Context) : this(
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
+        { context.getSharedPreferences(LEGACY_PREFS_NAME, Context.MODE_PRIVATE) },
+    )
+
     private val random = SecureRandom()
 
     private val _settings: MutableStateFlow<ShareSettings>
     val settings: StateFlow<ShareSettings>
+    private val _idleAutoOffMinutes: MutableStateFlow<Int>
+    val idleAutoOffMinutes: StateFlow<Int>
 
     init {
-        migrateLegacyPreferencesIfNeeded(context)
+        if (!prefs.getBoolean(KEY_MIGRATED, false)) migrateLegacyPreferences(legacyPreferences())
         val storedPin = prefs.getString(KEY_SECURITY_PIN, null)?.takeIf(::validPin) ?: generatePin().also {
             prefs.edit().putString(KEY_SECURITY_PIN, it).apply()
         }
@@ -37,14 +47,35 @@ class SettingsManager(context: Context) {
                 themeMode = initialThemeMode,
                 onboardingCompleted = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false),
                 autoSaveIncoming = prefs.getBoolean(KEY_AUTO_SAVE_INCOMING, true),
+                autoSortIncoming = prefs.getBoolean(KEY_AUTO_SORT_INCOMING, false),
+                duplicateShield = prefs.getBoolean(KEY_DUPLICATE_SHIELD, true),
             ),
         )
         settings = _settings.asStateFlow()
+        _idleAutoOffMinutes = MutableStateFlow(
+            prefs.getInt(KEY_IDLE_AUTO_OFF_MINUTES, DEFAULT_IDLE_AUTO_OFF_MINUTES)
+                .takeIf { it in IDLE_AUTO_OFF_CHOICES } ?: DEFAULT_IDLE_AUTO_OFF_MINUTES,
+        )
+        idleAutoOffMinutes = _idleAutoOffMinutes.asStateFlow()
     }
 
     val serverPort: Int get() = _settings.value.serverPort
     val themeMode: Int get() = _settings.value.themeMode
     val onboardingCompleted: Boolean get() = _settings.value.onboardingCompleted
+    var hasCompletedSetup: Boolean
+        get() = prefs.getBoolean(KEY_COMPLETED_SETUP, false)
+        @MainThread set(value) { prefs.edit().putBoolean(KEY_COMPLETED_SETUP, value).apply() }
+
+    internal val hasFinishedFirstRun: Boolean get() = onboardingCompleted && hasCompletedSetup
+    internal val notificationPromptShown: Boolean get() = prefs.getBoolean(KEY_NOTIFICATION_PROMPT_SHOWN, false)
+
+    @MainThread
+    fun setIdleAutoOffMinutes(minutes: Int) {
+        require(minutes in IDLE_AUTO_OFF_CHOICES) { "Unsupported idle timeout: $minutes" }
+        if (_idleAutoOffMinutes.value == minutes) return
+        prefs.edit().putInt(KEY_IDLE_AUTO_OFF_MINUTES, minutes).apply()
+        _idleAutoOffMinutes.value = minutes
+    }
 
     @MainThread
     fun completeOnboarding() {
@@ -56,6 +87,18 @@ class SettingsManager(context: Context) {
     fun setAutoSaveIncoming(enabled: Boolean) {
         val current = _settings.value
         if (current.autoSaveIncoming != enabled) save(current.copy(autoSaveIncoming = enabled))
+    }
+
+    @MainThread
+    fun setAutoSortIncoming(enabled: Boolean) {
+        val current = _settings.value
+        if (current.autoSortIncoming != enabled) save(current.copy(autoSortIncoming = enabled))
+    }
+
+    @MainThread
+    fun setDuplicateShield(enabled: Boolean) {
+        val current = _settings.value
+        if (current.duplicateShield != enabled) save(current.copy(duplicateShield = enabled))
     }
 
     @MainThread
@@ -102,7 +145,7 @@ class SettingsManager(context: Context) {
 
     @MainThread
     fun markNotificationPromptShown(): Boolean {
-        if (prefs.getBoolean(KEY_NOTIFICATION_PROMPT_SHOWN, false)) return false
+        if (notificationPromptShown) return false
         prefs.edit().putBoolean(KEY_NOTIFICATION_PROMPT_SHOWN, true).apply()
         return true
     }
@@ -119,12 +162,12 @@ class SettingsManager(context: Context) {
             .putInt(KEY_THEME_MODE, next.themeMode)
             .putBoolean(KEY_ONBOARDING_COMPLETED, next.onboardingCompleted)
             .putBoolean(KEY_AUTO_SAVE_INCOMING, next.autoSaveIncoming)
+            .putBoolean(KEY_AUTO_SORT_INCOMING, next.autoSortIncoming)
+            .putBoolean(KEY_DUPLICATE_SHIELD, next.duplicateShield)
             .apply()
     }
 
-    private fun migrateLegacyPreferencesIfNeeded(context: Context) {
-        if (prefs.getBoolean(KEY_MIGRATED, false)) return
-        val legacy = context.getSharedPreferences(LEGACY_PREFS_NAME, Context.MODE_PRIVATE)
+    private fun migrateLegacyPreferences(legacy: SharedPreferences) {
         val editor = prefs.edit().putBoolean(KEY_MIGRATED, true)
         if (legacy.contains("night_mode") && !prefs.contains(KEY_THEME_MODE)) {
             editor.putInt(KEY_THEME_MODE, legacy.getInt("night_mode", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM))
@@ -152,6 +195,8 @@ class SettingsManager(context: Context) {
         const val DEFAULT_PORT = 8080
         const val FALLBACK_PORT_START = 8081
         const val FALLBACK_PORT_END = 8090
+        const val DEFAULT_IDLE_AUTO_OFF_MINUTES = 15
+        private val IDLE_AUTO_OFF_CHOICES = setOf(10, DEFAULT_IDLE_AUTO_OFF_MINUTES, 30, 0)
         private const val PREFS_NAME = "sharely_settings"
         private const val LEGACY_PREFS_NAME = "appearance"
         private const val KEY_MIGRATED = "migrated_v4"
@@ -162,7 +207,11 @@ class SettingsManager(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_NOTIFICATION_PROMPT_SHOWN = "notification_prompt_shown"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
+        private const val KEY_COMPLETED_SETUP = "has_completed_setup"
         private const val KEY_AUTO_SAVE_INCOMING = "auto_save_incoming"
+        private const val KEY_AUTO_SORT_INCOMING = "auto_sort_incoming"
+        private const val KEY_DUPLICATE_SHIELD = "duplicate_shield"
+        private const val KEY_IDLE_AUTO_OFF_MINUTES = "idle_auto_off_minutes"
 
         fun validPort(port: Int): Boolean = port in 1024..65535
         fun validPin(pin: String): Boolean = pin.length == 4 && pin.all { it in '0'..'9' }

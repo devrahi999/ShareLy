@@ -1,6 +1,7 @@
 package com.sharely.share.p2p
 
 import com.google.android.gms.tasks.TaskCompletionSource
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
@@ -45,6 +46,35 @@ class OnlineRetryTest {
         }
         request.cancelAndJoin()
         assertEquals(1, attempts)
+    }
+
+    @Test
+    fun reconnectKeepsTheApprovedPeerAndDoesNotUseTheJoinCode() = runBlocking {
+        val ticket = UUID.randomUUID().toString()
+        val room = P2pRoomKey("123456", UUID.randomUUID().toString())
+        val peer = P2pPeerHandle(room, "receiver-uid:$ticket", P2pRole.SENDER)
+        var reconnects = 0
+        val result = reconnectOnline(canReconnect = { true }, onReconnect = { reconnects++ }) { attempt ->
+            if (attempt == 0) throw OnlineConnectionLost("Network changed")
+            peer.forReconnect("sender-uid", attempt)
+        }
+        assertEquals(1, reconnects)
+        assertEquals(room, result.room)
+        assertEquals(peer.id, result.id)
+        val recovery = P2pRecovery("sender-uid", "receiver-uid", ticket, 1)
+        assertEquals(recovery, result.recovery)
+        assertEquals(recovery, peer.copy(room = room.copy(otp = "234567"), role = P2pRole.RECEIVER)
+            .forReconnect("sender-uid", 1).recovery)
+    }
+
+    @Test
+    fun anUnapprovedAttemptOrProtocolFailureIsNotReconnectable() = runBlocking {
+        for ((approved, problem) in listOf(false to OnlineConnectionLost("Interrupted"), true to P2pException("Invalid frame"))) {
+            val failure = runCatching {
+                reconnectOnline(canReconnect = { approved }, onReconnect = { error("Unexpected retry") }) { throw problem }
+            }.exceptionOrNull()
+            assertSame(problem, failure)
+        }
     }
 
     @Test

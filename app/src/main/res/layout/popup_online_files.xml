@@ -16,4 +16,7 @@
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
             android:text="@string/stage_archives" />
     </LinearLayout>
+    <androidx.appcompat.widget.AppCompatButton android:id="@+id/pickFolder" style="@style/Widget.ShareLy.Button.Raised"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:drawableStart="@drawable/ic_folder_share" android:text="@string/stage_folder" />
 </LinearLayout>

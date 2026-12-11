@@ -10,6 +10,7 @@ import java.net.http.HttpHeaders
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -78,6 +79,7 @@ class KtorFileServerTest {
             assertEquals(401, request(url, "/api/download-zip").code)
             assertEquals(401, request(url, "/api/upload", body = "{}", origin = url).code)
             assertEquals(401, request(url, "/api/auth", body = """{"pin":"1234"}""", origin = url).code)
+            assertEquals(401, request(url, "/api/pin", body = """{"pin":"1234"}""", origin = url).code)
 
             val auth = request(url, "/api/auth", body = """{"pin":"0123"}""", origin = url)
             assertEquals(200, auth.code)
@@ -105,8 +107,9 @@ class KtorFileServerTest {
 
             policy.set(PinPolicy("4567", 2))
             assertEquals(401, request(url, "/api/clipboard", token).code)
-            val nextToken = request(url, "/api/auth", body = """{"pin":"4567"}""", origin = url).field("token")
+            val nextToken = request(url, "/api/pin", body = """{"pin":"4567"}""", origin = url).field("token")
             assertNotEquals(token, nextToken)
+            assertEquals(200, request(url, "/api/files", nextToken).code)
             policy.set(PinPolicy(null, 3))
             assertEquals("false", request(url, "/api/status").field("pinRequired"))
             assertEquals(200, request(url, "/api/clipboard").code)
@@ -121,6 +124,39 @@ class KtorFileServerTest {
             assertEquals("", request("http://$LOOPBACK:$port", "/api/clipboard").field("text"))
         } finally {
             restarted.stop()
+        }
+    }
+
+    @Test
+    fun openingAndPollingThePortalRefreshesLocalIdleTimeWithoutChangingPinEnforcement() = runBlocking {
+        val now = AtomicLong()
+        val activity = LocalIdleTracker(now::get)
+        val pairing = PairingGate(policySource = { PinPolicy("0123", 1) })
+        val server = KtorFileServer(
+            LOOPBACK, 0, DashboardAssets.load { ByteArray(0) }, LocalFileQueue(), ClipboardRepository(),
+            pairing, MemoryTransferStorage(), TransferProgress(), idleActivity = activity,
+        )
+        try {
+            val url = "http://$LOOPBACK:${server.start()}"
+            val token = (pairing.pair("0123") as PairingResult.Paired).token
+            val minute = 60_000L
+            now.addAndGet(14 * minute)
+            assertEquals(200, request(url, "/").code)
+            now.addAndGet(14 * minute)
+            assertFalse(activity.stopIfIdle(15))
+            assertEquals(200, request(url, "/api/status").code)
+            now.addAndGet(14 * minute)
+            assertFalse(activity.stopIfIdle(15))
+            assertEquals(200, request(url, "/api/files", token).code)
+            now.addAndGet(14 * minute)
+            assertFalse(activity.stopIfIdle(15))
+            assertEquals(401, request(url, "/api/files").code)
+            now.addAndGet(minute)
+            assertTrue(activity.stopIfIdle(15))
+            assertEquals(503, request(url, "/api/files", token).code)
+            assertEquals(401, request(url, "/api/files").code)
+        } finally {
+            server.stop()
         }
     }
 

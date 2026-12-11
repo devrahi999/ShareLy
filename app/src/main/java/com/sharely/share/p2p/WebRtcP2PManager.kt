@@ -2,14 +2,25 @@ package com.sharely.share.p2p
 
 import android.content.Context
 import android.os.Build
-import com.sharely.share.data.AndroidTransferStorage
+import com.sharely.share.data.DuplicateAction
+import com.sharely.share.data.IncomingFileSaver
 import com.sharely.share.data.IncomingReceipt
+import com.sharely.share.data.IncomingSaveOptions
 import com.sharely.share.data.SettingsManager
+import com.sharely.share.data.ShareSettings
+import com.sharely.share.data.ShareMode
+import com.sharely.share.data.VOICE_NOTE_MAX_BYTES
+import com.sharely.share.data.canShareViewOnce
 import com.sharely.share.data.db.TransferDao
 import com.sharely.share.data.repository.OnlineFileQueue
+import com.sharely.share.data.repository.PartialTransferStore
 import com.sharely.share.data.repository.PendingIncomingRepository
+import com.sharely.share.data.repository.PrivateMediaStore
 import com.sharely.share.data.repository.StagedFile
+import com.sharely.share.data.repository.deletePrivateMedia
 import com.sharely.share.p2p.signaling.model.SignalingIceCandidate
+import com.sharely.share.server.TransferStorage
+import java.io.File
 import java.io.IOException
 import java.util.logging.Logger
 import kotlinx.coroutines.CancellationException
@@ -39,6 +50,10 @@ internal class WebRtcP2PManager(
     private val settings: SettingsManager,
     loadHistory: () -> TransferDao,
     private val inbox: PendingIncomingRepository,
+    storage: TransferStorage,
+    private val incomingSaver: IncomingFileSaver,
+    private val privateMedia: PrivateMediaStore,
+    private val partialTransfers: PartialTransferStore,
     private val requestForeground: (Long) -> Unit,
     private val onIncoming: (IncomingReceipt) -> Unit,
 ) {
@@ -47,8 +62,7 @@ internal class WebRtcP2PManager(
     private val signaling = FirebaseSignalingRepository(this.context)
     private val webRtc = WebRtcFactory(this.context)
     private val history by lazy(loadHistory)
-    private val storage by lazy { AndroidTransferStorage(this.context) }
-    private val transfer by lazy { P2pTransferEngine(storage, history, this.context.cacheDir) }
+    private val transfer by lazy { P2pTransferEngine(storage, history, this.context.cacheDir, incomingSaver, partialTransfers) }
     private val reviewSession by lazy {
         inbox.purgeOrphans()
         inbox.beginSession()
@@ -63,14 +77,25 @@ internal class WebRtcP2PManager(
 
     /** The approved selection is frozen here; online never publishes the LAN queue or mutates its drafts. */
     @Synchronized
-    fun startSending(expectedIds: List<String>, options: P2pSendOptions): Boolean {
+    fun startSending(expectedIds: List<String>, options: P2pSendOptions, expectedViewOnce: Boolean = false): Boolean {
         if (active != null) return false
-        val files = onlineQueue.currentFiles.toList()
+        val draft = onlineQueue.state.value
+        val files = draft.files.toList()
         if (files.isEmpty()) return unavailable(P2pRole.SENDER, P2pFailure.NO_FILES)
-        if (files.map(StagedFile::id) != expectedIds) {
+        if (files.map(StagedFile::id) != expectedIds || draft.viewOnce != expectedViewOnce) {
             return unavailable(P2pRole.SENDER, P2pFailure.QUEUE_CHANGED)
         }
-        return start(P2pRole.SENDER, outgoingFiles = files, sendOptions = options) { send(it, files, options) }
+        if (draft.viewOnce && files.any { !it.canShareViewOnce() }) return unavailable(P2pRole.SENDER, P2pFailure.PRIVATE_UNAVAILABLE)
+        val mode = if (draft.viewOnce) ShareMode.VIEW_ONCE else ShareMode.FILES
+        return start(P2pRole.SENDER, outgoingFiles = files, sendOptions = options, mode = mode) { send(it, files, options, mode) }
+    }
+
+    @Synchronized
+    fun startVoice(recording: File, options: P2pSendOptions): Boolean {
+        if (active != null || recording.length() !in 1..VOICE_NOTE_MAX_BYTES) return false
+        return start(P2pRole.SENDER, sendOptions = options, mode = ShareMode.VOICE_NOTE, recording = recording) {
+            send(it, emptyList(), options, ShareMode.VOICE_NOTE)
+        }
     }
 
     @Synchronized
@@ -78,8 +103,8 @@ internal class WebRtcP2PManager(
         if (active != null) return false
         val otp = code.trim()
         if (!P2pOtp.isValid(otp)) return unavailable(P2pRole.RECEIVER, P2pFailure.INVALID_CODE)
-        val autoSave = settings.settings.value.autoSaveIncoming
-        return start(P2pRole.RECEIVER) { receive(it, otp, autoSave) }
+        val preferences = settings.settings.value
+        return start(P2pRole.RECEIVER) { receive(it, otp, preferences) }
     }
 
     fun approveReceiver(otp: String, requestId: String) = decide(otp, requestId, approve = true)
@@ -94,8 +119,14 @@ internal class WebRtcP2PManager(
 
     @Synchronized
     fun cancel(runId: Long? = null, reason: P2pFailure? = null) {
-        val run = active?.takeIf { runId == null || it.id == runId } ?: return
+        val run = active
+        if (run == null) {
+            if (runId == null || _state.value.runId == runId) privateMedia.endSession()
+            return
+        }
+        if (runId != null && run.id != runId) return
         if (reason != null) run.stopReason = reason
+        privateMedia.endSession()
         _state.update { it.copy(isClosing = true, incomingApprovalRequest = null) }
         run.job.cancel()
     }
@@ -109,24 +140,30 @@ internal class WebRtcP2PManager(
         active?.takeIf { it.id == runId }?.foreground?.complete(false)
     }
 
-    suspend fun savePending(ids: Set<String>) = inbox.save(ids, storage, history).also { refreshPendingFlag() }
+    suspend fun savePending(ids: Set<String>, options: IncomingSaveOptions, action: DuplicateAction?) =
+        inbox.save(ids, incomingSaver, history, options, action).also { refreshPendingFlag() }
     suspend fun declinePending(ids: Set<String>) = inbox.decline(ids).also { refreshPendingFlag() }
 
     private fun start(
         role: P2pRole, outgoingFiles: List<StagedFile> = emptyList(), sendOptions: P2pSendOptions? = null,
+        mode: ShareMode = ShareMode.FILES, recording: File? = null,
         action: suspend (Session) -> Outcome,
     ): Boolean {
-        val run = Session(++generation)
+        val run = Session(++generation, recording)
         active = run
         _state.value = P2pSessionState(
             phase = P2pPhase.PREPARING, role = role, pendingReview = pendingFiles.value.isNotEmpty(),
-            outgoingFiles = outgoingFiles, sendOptions = sendOptions, runId = run.id,
+            outgoingFiles = outgoingFiles, sendOptions = sendOptions, runId = run.id, outgoingMode = mode,
         )
         val job = scope.launch(start = CoroutineStart.LAZY) {
             val outcome = try {
                 // Do not sign in or open a room unless the user-initiated service is actually foreground.
                 if (withTimeoutOrNull(FOREGROUND_START_TIMEOUT_MS) { run.foreground.await() } != true) {
                     throw P2pException("Online foreground service did not start", P2pFailure.BACKGROUND_UNAVAILABLE)
+                }
+                synchronized(this@WebRtcP2PManager) {
+                    if (active !== run || !run.job.isActive) throw CancellationException()
+                    if (role == P2pRole.RECEIVER) run.privateMedia = privateMedia.beginSession() else privateMedia.endSession()
                 }
                 action(run)
             } catch (_: CancellationException) {
@@ -159,7 +196,7 @@ internal class WebRtcP2PManager(
         return requested
     }
 
-    private suspend fun send(run: Session, files: List<StagedFile>, options: P2pSendOptions): Outcome = coroutineScope {
+    private suspend fun send(run: Session, files: List<StagedFile>, options: P2pSendOptions, mode: ShareMode): Outcome = coroutineScope {
         val room = signaling.createRoom(deviceName, options).also { run.hostRoom = it.key }
         val events = run.senderEvents
         var admission = RoomAdmission(options.maxReceivers)
@@ -180,15 +217,17 @@ internal class WebRtcP2PManager(
             prompt = if (deciding || admission.status != RoomStatus.OPEN) null else {
                 prompt?.takeIf { it in requests } ?: requests.firstOrNull { it.peer.id !in handled }
             }
-            val transferring = peers.values.filter { it.progress != null }
+            val transferring = peers.values.filter { it.progress != null && !it.reconnecting }
             val connected = peers.values.filter { it.connected }
-            val shownPeer = transferring.firstOrNull() ?: connected.firstOrNull() ?: peers.values.firstOrNull() ?: lastCompleted
+            val reconnecting = peers.values.firstOrNull { it.reconnecting }
+            val shownPeer = transferring.firstOrNull() ?: connected.firstOrNull() ?: reconnecting ?: peers.values.firstOrNull() ?: lastCompleted
             _state.update { current ->
                 if (current.isClosing) return@update current
                 current.copy(
                     phase = when {
                         transferring.isNotEmpty() -> P2pPhase.TRANSFERRING
                         connected.isNotEmpty() -> P2pPhase.PREPARING
+                        reconnecting != null -> P2pPhase.RECONNECTING
                         peers.isNotEmpty() -> P2pPhase.CONNECTING
                         prompt != null || deciding -> P2pPhase.REVIEW_REQUEST
                         else -> P2pPhase.WAITING_FOR_RECEIVER
@@ -289,10 +328,11 @@ internal class WebRtcP2PManager(
                         if (admission.status == RoomStatus.FULL) requestsWatcher.cancel()
                         val id = event.request.peer.id
                         peers[id] = SendingPeer(event.request.receiverDeviceName)
-                        launch { sendToPeer(event.request, files, events) }
+                        launch { sendToPeer(event.request, files, events, mode, run.recording) }
                     }
                 }
-                is SenderEvent.Connected -> peers[event.peerId]?.connected = true
+                is SenderEvent.Connected -> peers[event.peerId]?.apply { connected = true; reconnecting = false }
+                is SenderEvent.Reconnecting -> peers[event.peerId]?.apply { connected = false; reconnecting = true }
                 is SenderEvent.Progress -> peers[event.peerId]?.progress = event.progress
                 is SenderEvent.Finished -> {
                     val done = peers.remove(event.peerId)
@@ -309,57 +349,94 @@ internal class WebRtcP2PManager(
         else Outcome(P2pPhase.FAILED, lastPeerFailure ?: roomFailure)
     }
 
-    private suspend fun sendToPeer(request: P2pPeerRequest, files: List<StagedFile>, events: Channel<SenderEvent>) {
+    private suspend fun sendToPeer(
+        request: P2pPeerRequest, files: List<StagedFile>, events: Channel<SenderEvent>, mode: ShareMode, recording: File?,
+    ) {
         val handle = request.peer
+        val resume = if (mode == ShareMode.FILES && request.canResume) signaling.signedInUid()?.let { P2pTransferEngine.SendResume(it) } else null
         var connected = false
         val failure = try {
-            webRtc.open(P2pRole.SENDER).use { peer ->
-                val channel = negotiate(peer, handle)
-                connected = true
-                events.send(SenderEvent.Connected(handle.id))
-                coroutineScope {
-                    val mark = launch { signaling.markConnected(handle) }
-                    try {
-                        withPeerFailure(peer) {
-                            transfer.send(channel, files, deviceName, request.receiverDeviceName) {
-                                events.trySend(SenderEvent.Progress(handle.id, it))
+            reconnectOnline(
+                canReconnect = { resume?.ready == true && !resume.delivered },
+                onReconnect = { events.trySend(SenderEvent.Reconnecting(handle.id)) },
+            ) { attempt ->
+                val connection = if (attempt == 0) handle else handle.forReconnect(checkNotNull(resume).senderId, attempt)
+                try {
+                    webRtc.open(P2pRole.SENDER).use { peer ->
+                        val channel = connectPeer(peer, connection)
+                        connected = true
+                        events.send(SenderEvent.Connected(handle.id))
+                        coroutineScope {
+                            val mark = if (attempt == 0) launch { signaling.markConnected(handle) } else null
+                            try {
+                                withPeerFailure(peer) {
+                                    transfer.send(channel, files, deviceName, request.receiverDeviceName, mode, recording, resume) {
+                                        events.trySend(SenderEvent.Progress(handle.id, it))
+                                    }
+                                    // Give the last confirmation time to reach the receiver before closing SCTP.
+                                    if (resume?.delivered == true) channel.awaitRemoteClose()
+                                }
+                            } finally {
+                                mark?.cancel()
                             }
                         }
-                    } finally {
-                        mark.cancel()
                     }
+                } finally {
+                    // Close the native channel before waiting for any signaling cleanup.
+                    if (attempt != 0) withContext(NonCancellable) { signaling.closePeer(connection) }
                 }
             }
             null
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            failureOf(error, P2pRole.SENDER, connected)
+            if (resume?.delivered == true && error is OnlineConnectionLost) null else failureOf(error, P2pRole.SENDER, connected)
         } catch (_: LinkageError) {
             P2pFailure.DEVICE_UNAVAILABLE
+        } finally {
+            resume?.close()
         }
         events.send(SenderEvent.Finished(handle.id, failure))
         signaling.closePeer(handle)
     }
 
-    private suspend fun receive(run: Session, otp: String, autoSave: Boolean): Outcome {
-        if (autoSave && !storage.canReceiveUploads()) {
-            throw P2pException("Downloads write permission is missing", P2pFailure.STORAGE_PERMISSION)
-        }
+    private suspend fun receive(run: Session, otp: String, preferences: ShareSettings): Outcome {
+        val autoSave = preferences.autoSaveIncoming
         val join = signaling.requestJoin(otp, deviceName).also { run.joinedPeer = it.peer }
-        _state.update { it.copy(phase = P2pPhase.WAITING_FOR_APPROVAL, peerDeviceName = join.senderDeviceName) }
+        updateReceiver(run) { copy(phase = P2pPhase.WAITING_FOR_APPROVAL, peerDeviceName = join.senderDeviceName) }
         return when (signaling.awaitDecision(join)) {
             PeerStatus.APPROVED, PeerStatus.CONNECTED -> {
-                _state.update { it.copy(phase = P2pPhase.CONNECTING) }
-                webRtc.open(P2pRole.RECEIVER).use { peer ->
-                    val channel = negotiate(peer, join.peer)
-                    run.channelOpened = true
-                    _state.update { it.copy(phase = P2pPhase.TRANSFERRING) }
-                    val review = if (autoSave) null else reviewSession
-                    withPeerFailure(peer) {
-                        transfer.receive(channel, join.senderDeviceName, review, pendingFiles.value, onIncoming, ::reportProgress)
+                updateReceiver(run) { copy(phase = P2pPhase.CONNECTING) }
+                val resume = P2pTransferEngine.ReceiveResume("${join.peer.room.roomId}:${join.peer.id}")
+                try {
+                    reconnectOnline(
+                        canReconnect = { resume.senderId != null },
+                        onReconnect = { updateReceiver(run) { copy(phase = P2pPhase.RECONNECTING) } },
+                    ) { attempt ->
+                        val handle = if (attempt == 0) join.peer else join.peer.forReconnect(checkNotNull(resume.senderId), attempt)
+                        webRtc.open(P2pRole.RECEIVER).use { peer ->
+                            val channel = connectPeer(peer, handle)
+                            run.channelOpened = true
+                            updateReceiver(run) { copy(phase = P2pPhase.TRANSFERRING) }
+                            withPeerFailure(peer) {
+                                transfer.receive(
+                                    channel, join.senderDeviceName, reviewSession, pendingFiles.value, onIncoming,
+                                    autoSave = autoSave, options = preferences.incomingSaveOptions, privateMedia = run.privateMedia,
+                                    resume = resume,
+                                ) { progress ->
+                                    updateReceiver(run) {
+                                        copy(phase = P2pPhase.TRANSFERRING, progress = progress, pendingReview = pendingFiles.value.isNotEmpty())
+                                    }
+                                }
+                            }
+                            if (resume.senderId == null) channel.awaitRemoteClose()
+                        }
                     }
-                    channel.awaitRemoteClose()
+                } catch (error: P2pException) {
+                    // All files were already verified and published; the final confirmation may be lost.
+                    if (!resume.delivered || (error !is OnlineConnectionLost && error !is TransientOnlineException)) throw error
+                } finally {
+                    transfer.discardResume(resume)
                 }
                 Outcome(P2pPhase.COMPLETE)
             }
@@ -368,8 +445,26 @@ internal class WebRtcP2PManager(
         }
     }
 
+    private suspend fun connectPeer(peer: WebRtcPeer, handle: P2pPeerHandle): WebRtcDataChannel {
+        if (handle.recovery == null) return negotiate(peer, handle)
+        return withTimeoutOrNull(110_000L) {
+            if (handle.role == P2pRole.SENDER) {
+                // While Firebase reconnects, keep the same attempt the receiver is waiting for.
+                while (true) {
+                    try {
+                        signaling.openRecovery(handle)
+                        break
+                    } catch (_: TransientOnlineException) {
+                        delay(ONLINE_RETRY_DELAY_MS)
+                    }
+                }
+            } else signaling.awaitRecovery(handle)
+            negotiate(peer, handle)
+        } ?: throw OnlineConnectionLost("The other device did not reconnect in time")
+    }
+
     private suspend fun negotiate(peer: WebRtcPeer, handle: P2pPeerHandle): WebRtcDataChannel =
-        withTimeoutOrNull(60_000) {
+        withTimeoutOrNull(if (handle.recovery == null) 60_000L else 100_000L) {
             withPeerFailure(peer) {
                 coroutineScope {
                     val localIce = launch {
@@ -400,14 +495,14 @@ internal class WebRtcP2PManager(
                     }
                 }
             }
-        } ?: throw P2pException("Peer negotiation timed out")
+        } ?: throw OnlineConnectionLost("Peer negotiation timed out")
 
     private suspend fun applyRemoteSignaling(peer: WebRtcPeer, handle: P2pPeerHandle) {
         val isSender = handle.role == P2pRole.SENDER
         val candidateKeys = HashSet<String>()
         var remoteSet = false
         signaling.observePeer(handle).collect { current ->
-            if (current == null) throw P2pException("Peer left during negotiation", P2pFailure.INTERRUPTED)
+            if (current == null) throw OnlineConnectionLost("Peer left during negotiation")
             if (current.peerStatus?.canSignal != true) return@collect
             if (!remoteSet) {
                 val sdp = (if (isSender) current.answerSdp else current.offerSdp) ?: return@collect
@@ -442,8 +537,10 @@ internal class WebRtcP2PManager(
             else -> P2pFailure.INTERRUPTED
         }).also { log.fine("Online operation ended with $it (${error.javaClass.simpleName})") }
 
-    private fun reportProgress(progress: P2pTransferProgress) {
-        _state.update { it.copy(phase = P2pPhase.TRANSFERRING, progress = progress, pendingReview = pendingFiles.value.isNotEmpty()) }
+    private inline fun updateReceiver(run: Session, change: P2pSessionState.() -> P2pSessionState) {
+        _state.update { current ->
+            if (current.runId == run.id && current.phase.isRunning && !current.isClosing) current.change() else current
+        }
     }
 
     private fun refreshPendingFlag() { _state.update { it.copy(pendingReview = pendingFiles.value.isNotEmpty()) } }
@@ -451,6 +548,13 @@ internal class WebRtcP2PManager(
     @Synchronized
     private fun finish(run: Session, outcome: Outcome) {
         if (active !== run) return
+        run.recording?.let(::deletePrivateMedia)
+        run.privateMedia?.let { media ->
+            if (outcome.phase == P2pPhase.COMPLETE) {
+                // The data channel is done; leave a short private listening/viewing window, with its own Stop action.
+                scope.launch { delay(PRIVATE_REVIEW_MILLIS); media.close() }
+            } else media.close()
+        }
         active = null
         run.senderEvents.cancel()
         _state.update { it.copy(
@@ -466,7 +570,7 @@ internal class WebRtcP2PManager(
         return false
     }
 
-    private class Session(val id: Long) {
+    private class Session(val id: Long, val recording: File?) {
         lateinit var job: Job
         val foreground = CompletableDeferred<Boolean>()
         val senderEvents = Channel<SenderEvent>(Channel.UNLIMITED)
@@ -474,10 +578,12 @@ internal class WebRtcP2PManager(
         var channelOpened = false
         var hostRoom: P2pRoomKey? = null
         var joinedPeer: P2pPeerHandle? = null
+        var privateMedia: PrivateMediaStore.Session? = null
     }
 
     private class SendingPeer(val name: String) {
         var connected = false
+        var reconnecting = false
         var progress: P2pTransferProgress? = null
     }
 
@@ -488,6 +594,7 @@ internal class WebRtcP2PManager(
         data class Decide(val peerId: String, val approve: Boolean) : SenderEvent
         data class Reviewed(val request: P2pPeerRequest, val admission: RoomAdmission?, val failure: P2pFailure? = null) : SenderEvent
         data class Connected(val peerId: String) : SenderEvent
+        data class Reconnecting(val peerId: String) : SenderEvent
         data class Progress(val peerId: String, val progress: P2pTransferProgress) : SenderEvent
         data class Finished(val peerId: String, val failure: P2pFailure?) : SenderEvent
     }
@@ -496,6 +603,7 @@ internal class WebRtcP2PManager(
 
     private companion object {
         const val FOREGROUND_START_TIMEOUT_MS = 10_000L
+        const val PRIVATE_REVIEW_MILLIS = 15 * 60 * 1000L
         val log: Logger = Logger.getLogger("ShareLyOnline")
     }
 }

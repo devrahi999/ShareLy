@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="online_reconnecting">Reconnecting to continue the transfer…</string>
     <string name="online">Online</string>
     <string name="online_title">Online Transfer</string>
     <string name="online_encrypted">E2E Encrypted</string>
@@ -10,7 +11,7 @@
     <string name="online_add_files">+ Files</string>
     <string name="online_add_apps">+ Apps</string>
     <string name="online_pick_title">Add Files</string>
-    <string name="online_queue_hint">Use + Files for photos, videos, documents, and archives, or + Apps for installed apps.</string>
+    <string name="online_queue_hint">Use + Files to pick files or a whole folder, or + Apps for installed apps.</string>
     <string name="online_generate_title">Send with a code</string>
     <string name="online_generate_note">Share a six-digit code. You decide how many devices can join and how long they have to request access. Nothing is sent until you approve each device.</string>
     <string name="online_receiver_limit_title">Who can join with this code?</string>
@@ -53,7 +54,7 @@
     <string name="online_stop_session">Stop Session</string>
     <string name="online_cancel_transfer">Cancel Transfer</string>
     <string name="online_invite">%1$s\n\nIn ShareLy, open Online → Receive Online and enter this code while the sender is accepting new devices.</string>
-    <string name="online_approval_title">%1$s wants to connect</string>
+    <string name="online_approval_title">Request from %1$s</string>
     <string name="online_approval_hint">Allow only if you recognize the requester. The displayed device name is not verified.</string>
     <string name="online_reject">Reject</string>
     <string name="online_allow_send">Allow &amp; Send</string>
@@ -99,15 +100,14 @@
     <string name="online_file_progress">File %1$d of %2$d</string>
     <string name="online_progress_percent">%1$d%%</string>
     <string name="online_speed">%1$.1f MB/s</string>
-    <string name="online_verified">SHA-256 Verified</string>
-    <string name="share_notification_both_active">Local Portal &amp; Online P2P Active</string>
-    <string name="share_notification_local_active">Local Wi-Fi Portal Active</string>
-    <string name="online_notification_active">Online P2P Session Active</string>
+    <string name="online_verified">File integrity verified</string>
+    <string name="share_notification_both_active">Local and Online sharing are on</string>
+    <string name="share_notification_local_active">Local sharing is on</string>
+    <string name="online_notification_active">Online sharing is on</string>
     <string name="online_notification_stop">Stop Online</string>
-    <string name="online_notification_stop_lan">Stop LAN</string>
+    <string name="online_notification_stop_lan">Stop Local</string>
     <string name="online_service_unavailable">Couldn’t start background sharing. Try again with ShareLy open.</string>
     <string name="online_service_timed_out">Android stopped sharing in the background. Reopen ShareLy and start a new transfer.</string>
     <string name="online_incoming_queue_title">Incoming Online Files</string>
     <string name="online_incoming_queue_hint">Save or decline verified files. Pending files are cleared when ShareLy restarts.</string>
-    <string name="online_incoming_multiple_senders">Sent from multiple devices</string>
 </resources>

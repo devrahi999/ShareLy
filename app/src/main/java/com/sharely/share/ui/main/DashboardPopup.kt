@@ -194,20 +194,25 @@ class DashboardPopup : AppCompatDialogFragment() {
 
     private fun bindShareQueue(binding: PopupShareQueueBinding) = with(binding) {
         val ids = requireArguments().getStringArrayList(SHARE_QUEUE_IDS).orEmpty()
+        val viewOnce = requireArguments().getBoolean(SHARE_QUEUE_VIEW_ONCE)
         val shareLy = app
         cancelButton.onBouncyClick { dismiss() }
         confirmButton.onBouncyClick {
             confirmButton.isEnabled = false
-            parentFragmentManager.setFragmentResult(SHARE_QUEUE_RESULT, Bundle().apply { putStringArrayList(SHARE_QUEUE_IDS, ArrayList(ids)) })
+            parentFragmentManager.setFragmentResult(SHARE_QUEUE_RESULT, Bundle().apply {
+                putStringArrayList(SHARE_QUEUE_IDS, ArrayList(ids))
+                putBoolean(SHARE_QUEUE_VIEW_ONCE, viewOnce)
+            })
             dismiss()
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 shareLy.fileQueues.localQueue.state.collect { state ->
                     val files = state.files
-                    val unchanged = ids.isNotEmpty() && files.map(StagedFile::id) == ids
+                    val unchanged = ids.isNotEmpty() && files.map(StagedFile::id) == ids && state.draftViewOnce == viewOnce
                     confirmButton.isEnabled = unchanged
                     pinHint.isVisible = unchanged
+                    protectionHint.isVisible = unchanged && viewOnce
                     confirmationBody.text = if (unchanged) getString(
                         R.string.share_confirmation_body,
                         resources.getQuantityString(R.plurals.queue_files, files.size, files.size),
@@ -224,6 +229,7 @@ class DashboardPopup : AppCompatDialogFragment() {
             pickVideos to QueuePicker.VIDEOS,
             pickDocuments to QueuePicker.DOCUMENTS,
             pickArchives to QueuePicker.ARCHIVES,
+            pickFolder to QueuePicker.FOLDER,
         )
         for ((button, picker) in choices) button.onBouncyClick {
             val manager = parentFragmentManager
@@ -232,7 +238,7 @@ class DashboardPopup : AppCompatDialogFragment() {
         }
     }
 
-    internal enum class QueuePicker { PHOTOS, VIDEOS, DOCUMENTS, ARCHIVES }
+    internal enum class QueuePicker { PHOTOS, VIDEOS, DOCUMENTS, ARCHIVES, FOLDER }
 
     internal enum class Kind(@get:StringRes val title: Int) {
         PORTAL(R.string.portal_qr_title), BROWSERS(R.string.connected_browsers),
@@ -246,14 +252,18 @@ class DashboardPopup : AppCompatDialogFragment() {
         const val CLEAR_HISTORY_RESULT = "clear_transfer_history"
         const val SHARE_QUEUE_RESULT = "confirm_share_queue"
         const val SHARE_QUEUE_IDS = "confirmed_share_ids"
+        const val SHARE_QUEUE_VIEW_ONCE = "confirmed_share_view_once"
         const val ONLINE_FILES_RESULT = "online_files_result"
         const val ONLINE_FILES_PICKER = "online_files_picker"
         private const val ARG_KIND = "kind"
 
-        fun newInstance(kind: Kind, files: List<StagedFile> = emptyList()) = DashboardPopup().apply {
+        fun newInstance(kind: Kind, files: List<StagedFile> = emptyList(), viewOnce: Boolean = false) = DashboardPopup().apply {
             arguments = Bundle().apply {
                 putString(ARG_KIND, kind.name)
-                if (kind == Kind.SHARE_QUEUE) putStringArrayList(SHARE_QUEUE_IDS, ArrayList(files.map(StagedFile::id)))
+                if (kind == Kind.SHARE_QUEUE) {
+                    putStringArrayList(SHARE_QUEUE_IDS, ArrayList(files.map(StagedFile::id)))
+                    putBoolean(SHARE_QUEUE_VIEW_ONCE, viewOnce)
+                }
             }
         }
     }

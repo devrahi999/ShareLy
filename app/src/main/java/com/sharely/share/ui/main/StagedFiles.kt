@@ -5,6 +5,7 @@ import android.widget.TextView
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -58,6 +59,8 @@ internal fun ItemStagedFileBinding.render(file: StagedFile) {
     val amber = file.mimeType.startsWith("video/") || file.name.endsWith(".zip", true) || file.name.endsWith(".apks", true)
     fileBadge.renderFileBadge(file.name, file.mimeType, amber)
     fileName.text = file.name
+    fileFolder.text = file.relativePath
+    fileFolder.isVisible = !file.relativePath.isNullOrEmpty()
     fileSize.text = file.size?.let { Formatter.formatShortFileSize(context, it) }
         ?: context.getString(R.string.queue_size_unknown)
     removeButton.contentDescription = context.getString(R.string.remove_file, file.name)

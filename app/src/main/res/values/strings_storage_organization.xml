@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_folder">Folder</string>
+    <string name="folder_read_error">Couldn’t read the whole folder. Try another folder.</string>
+    <string name="folder_empty">There are no files to share in this folder.</string>
+    <string name="folder_too_large">This folder has too many items to share at once. Try a smaller folder.</string>
+    <string name="folder_path_too_long">Some files are inside too many folders or have a folder name that is too long to share.</string>
+    <string name="folder_queue_full">This folder won’t fit with the files already added. Remove some files and try again.</string>
+    <string name="auto_sort_incoming">Auto-Sort Incoming Files</string>
+    <string name="auto_sort_incoming_hint">Put loose files in Photos, Videos, Documents, Apps, or Archives. Shared folders stay together.</string>
+    <string name="duplicate_shield">Duplicate Shield</string>
+    <string name="duplicate_shield_hint">Ask what to do when a file with the same name and size is already saved by ShareLy in that folder.</string>
+    <string name="duplicate_waiting">Duplicate to review</string>
+    <string name="review_duplicates">Review Duplicates</string>
+    <plurals name="duplicate_shield_message">
+        <item quantity="one">%d duplicate file already exists on your phone.</item>
+        <item quantity="other">%d duplicate files already exist on your phone.</item>
+    </plurals>
+    <string name="duplicate_shield_choices">Keep both with a new name, skip the incoming files, or replace the copies on your phone.</string>
+    <plurals name="duplicate_more">
+        <item quantity="one">%d more duplicate in Incoming Files</item>
+        <item quantity="other">%d more duplicates in Incoming Files</item>
+    </plurals>
+    <string name="duplicate_changed">A matching file changed. Review it again before replacing it.</string>
+    <string name="duplicate_skip">Skip Duplicates</string>
+    <string name="duplicate_keep_both">Keep Both (Rename)</string>
+    <string name="duplicate_replace">Replace Existing</string>
+    <string name="duplicate_not_now">Not now</string>
+    <plurals name="duplicates_skipped">
+        <item quantity="one">Skipped %d duplicate file.</item>
+        <item quantity="other">Skipped %d duplicate files.</item>
+    </plurals>
+    <string name="settings_screen">Screen</string>
+</resources>

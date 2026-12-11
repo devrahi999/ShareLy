@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Widget.ShareLy.TabScroll">
 
     <LinearLayout style="@style/Widget.ShareLy.TabContent">
@@ -23,6 +24,20 @@
                 android:text="@string/portal_offline"
                 android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall"
                 android:textDirection="ltr" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/nearbyTargetBanner" style="@style/Widget.ShareLy.Row"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_surface_elevated"
+            android:paddingStart="12dp" android:paddingEnd="4dp" android:visibility="gone">
+            <androidx.appcompat.widget.AppCompatImageView android:layout_width="22dp" android:layout_height="22dp"
+                android:layout_marginEnd="8dp" android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_nearby_phone" app:tint="@color/color_telemetry" />
+            <TextView android:id="@+id/nearbyTargetLabel" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:accessibilityLiveRegion="polite" android:ellipsize="end" android:maxLines="1"
+                android:singleLine="true" android:textAppearance="@style/TextAppearance.ShareLy.Label" />
+            <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/clearNearbyTarget" style="@style/Widget.ShareLy.IconButton"
+                android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+                android:contentDescription="@string/nearby_clear_target" app:srcCompat="@drawable/ic_close" app:tint="@color/color_danger" />
         </LinearLayout>
 
         <LinearLayout
@@ -81,9 +96,11 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
-                    android:maxLines="2"
+                    android:maxLines="1"
+                    android:singleLine="true"
                     android:text="@string/transfer_none"
-                    android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+                    android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle"
+                    android:textDirection="firstStrong" />
                 <TextView
                     android:id="@+id/transferMeta"
                     android:layout_width="match_parent"
@@ -133,6 +150,17 @@
                 <TextView style="@style/Widget.ShareLy.TileLabel" android:text="@string/stage_archives" />
             </LinearLayout>
         </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/folderTile"
+            style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:drawableStart="@drawable/ic_folder_share"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/stage_folder" />
 
         <LinearLayout
             android:id="@+id/appTransferCard"
@@ -227,21 +255,20 @@
             android:text="@string/manage_queue"
             android:visibility="gone" />
 
+        <include android:id="@+id/sendPrivacy" layout="@layout/view_share_privacy" />
+
+        <include android:id="@+id/nearbyTransfer" layout="@layout/section_nearby_transfer" />
+
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/shareQueueButton"
-            style="@style/Widget.ShareLy.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:accessibilityLiveRegion="polite"
-            android:drawableStart="@drawable/ic_send_files"
-            android:drawablePadding="8dp"
-            android:drawableTint="@color/share_queue_button_text"
+            style="@style/Widget.ShareLy.Button.QueueAction"
             android:enabled="false"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/share_queue"
-            android:textColor="@color/share_queue_button_text" />
+            android:text="@string/share_queue" />
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/sendNearbyQueueButton"
+            style="@style/Widget.ShareLy.Button.QueueAction"
+            android:enabled="false"
+            android:visibility="gone" />
         <TextView android:id="@+id/shareQueueNote" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:gravity="center" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall"
             android:visibility="gone" />

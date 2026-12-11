@@ -83,6 +83,11 @@
                 <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_quality_body" />
             </LinearLayout>
 
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_local_controls_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_local_controls_body" />
+            </LinearLayout>
+
             <TextView style="@style/Widget.ShareLy.LegalHeading" android:layout_marginTop="20dp"
                 android:text="@string/about_how_title" android:textAppearance="@style/TextAppearance.ShareLy.Title" />
 
@@ -94,6 +99,11 @@
             <LinearLayout style="@style/Widget.ShareLy.Card">
                 <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_how_online_title" />
                 <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_how_online_steps" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.Card">
+                <TextView style="@style/Widget.ShareLy.LegalHeading" android:text="@string/about_how_share_preview_title" />
+                <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/about_how_share_preview_body" />
             </LinearLayout>
 
             <LinearLayout style="@style/Widget.ShareLy.Card">

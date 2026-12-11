@@ -22,12 +22,14 @@ internal class PairingGate(
     private var policy: PinPolicy? = null
     private var windowStarted: Long? = null
     private var failures = 0
+    private var closed = false
 
     @Synchronized
     fun requiresPin(): Boolean = refreshPolicy().pin != null
 
     @Synchronized
     fun allows(token: String?): Boolean {
+        if (closed) return false
         if (refreshPolicy().pin == null) return true
         if (token == null || token.length != TOKEN_BYTES * 2) return false
         clearExpired(nowNanos())
@@ -35,7 +37,11 @@ internal class PairingGate(
     }
 
     @Synchronized
+    fun authorizedRevision(token: String?): Long? = if (allows(token)) policy?.revision else null
+
+    @Synchronized
     fun pair(pin: String): PairingResult {
+        if (closed) return PairingResult.Invalid
         val expected = refreshPolicy().pin ?: return PairingResult.Paired(null)
         val now = nowNanos()
         val start = windowStarted
@@ -55,6 +61,12 @@ internal class PairingGate(
         val token = ByteArray(TOKEN_BYTES).also(random::nextBytes).toHexString()
         sessions[token] = now
         return PairingResult.Paired(token)
+    }
+
+    @Synchronized
+    fun close() {
+        closed = true
+        sessions.clear()
     }
 
     private fun clearExpired(now: Long) {

@@ -10,7 +10,7 @@
     <string name="onboarding_optional_detail">ShareLy only looks up installed apps when you use App Transfer, and only uses the camera when you scan a QR code.</string>
     <string name="onboarding_storage_detail">Saved files go to Downloads/ShareLy. If you review files first, temporary copies are removed after you save or decline them. You can clear your on-device transfer history in Settings.</string>
     <string name="onboarding_agreement">I agree and understand</string>
-    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_continue">Agree &amp; Continue</string>
 
     <string name="share_confirmation_title">Ready to Share Files?</string>
     <string name="share_confirmation_body">Make %1$s (%2$s) available on your local portal? Any connected browser on your network can download them.</string>
@@ -30,14 +30,14 @@
     <string name="auto_save_on_hint">Save incoming files directly to Downloads/ShareLy</string>
     <string name="auto_save_off_hint">Review &amp; choose which incoming files to save</string>
     <string name="incoming_banner_from">From %1$s</string>
-    <string name="incoming_banner_summary">%1$s received · %2$s</string>
+    <string name="incoming_banner_summary">%1$s saved · %2$s</string>
     <string name="incoming_banner_dismiss">Dismiss incoming file alert</string>
     <string name="incoming_review">Review</string>
-    <string name="incoming_pending_badge">Incoming Files Pending (%1$d)</string>
+    <string name="incoming_pending_badge">Incoming Files (%1$d)</string>
+    <string name="incoming_review_description">Review %1$s. %2$s.</string>
     <string name="incoming_queue_title">Incoming Files</string>
-    <string name="incoming_queue_from">Sent from %1$s</string>
-    <string name="incoming_queue_multiple_senders">Sent from multiple browsers</string>
-    <string name="incoming_queue_hint">Select files to save or decline. Pending files are discarded when sharing stops.</string>
+    <string name="incoming_multiple_senders">From multiple devices</string>
+    <string name="incoming_queue_hint">Save or decline pending files. Stopping Local sharing clears pending Local files; restarting ShareLy clears both inboxes.</string>
     <string name="incoming_queue_empty">No files are waiting for review.</string>
     <string name="incoming_select_all">Select All</string>
     <string name="incoming_deselect_all">Deselect All</string>

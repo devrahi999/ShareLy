@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Widget.ShareLy.Column"
+    android:layout_marginTop="12dp" android:background="@drawable/bg_surface_elevated"
+    android:padding="12dp" android:visibility="gone">
+    <TextView android:id="@+id/nearbyTransferState" style="@style/Widget.ShareLy.LegalHeading"
+        android:accessibilityLiveRegion="polite" android:ellipsize="end" android:maxLines="1" android:singleLine="true"
+        android:visibility="gone" />
+    <LinearLayout android:id="@+id/nearbyTransferProgress" style="@style/Widget.ShareLy.Column" android:visibility="gone" />
+    <androidx.appcompat.widget.AppCompatButton android:id="@+id/nearbyCancelSend" style="@style/Widget.ShareLy.Button.Raised"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
+        android:layout_marginTop="8dp" android:text="@string/cancel" android:textColor="@color/queue_danger_text"
+        android:visibility="gone" />
+</LinearLayout>

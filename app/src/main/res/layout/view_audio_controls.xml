@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/Widget.ShareLy.Column">
+    <LinearLayout style="@style/Widget.ShareLy.Row">
+        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/playPause" style="@style/Widget.ShareLy.IconButton"
+            android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+            android:background="@drawable/bg_button_primary" android:contentDescription="@string/incoming_preview_play"
+            android:enabled="false" app:srcCompat="@drawable/ic_preview_play" />
+        <TextView android:id="@+id/playbackTime" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="10dp" android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />
+    </LinearLayout>
+    <SeekBar android:id="@+id/playbackSeek" android:layout_width="match_parent" android:layout_height="48dp"
+        android:contentDescription="@string/incoming_preview_seek" android:enabled="false"
+        android:progressBackgroundTint="@color/color_surface_high" android:progressTint="@color/color_primary"
+        android:thumbTint="@color/color_primary" />
+</LinearLayout>

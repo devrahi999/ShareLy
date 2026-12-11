@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Widget.ShareLy.Row">
+    <TextView android:id="@+id/nearbyProgressPeer" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:singleLine="true"
+        android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+    <TextView android:id="@+id/nearbyProgressRate" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="6dp" android:ellipsize="end" android:maxLines="1" android:maxWidth="140dp"
+        android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" android:textColor="@color/color_telemetry" />
+</LinearLayout>

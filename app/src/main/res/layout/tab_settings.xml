@@ -24,6 +24,7 @@
             <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp"
                 android:layout_marginStart="12dp" android:layout_weight="1">
                 <TextView android:id="@+id/deviceName" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:ellipsize="end" android:maxLines="1" android:singleLine="true" android:textDirection="firstStrong"
                     android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
                 <TextView android:id="@+id/deviceAddress" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/portal_offline" android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall"
@@ -94,6 +95,32 @@
                     android:layout_marginStart="12dp" android:contentDescription="@string/auto_save_incoming" />
             </LinearLayout>
 
+            <LinearLayout style="@style/Widget.ShareLy.SettingsRow" android:layout_marginBottom="4dp">
+                <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/auto_sort_incoming" android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:text="@string/auto_sort_incoming_hint"
+                        android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+                </LinearLayout>
+                <com.sharely.share.ui.view.SolidPillToggle android:id="@+id/autoSortToggle"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:contentDescription="@string/auto_sort_incoming" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Widget.ShareLy.SettingsRow" android:layout_marginBottom="4dp">
+                <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/duplicate_shield" android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:text="@string/duplicate_shield_hint"
+                        android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+                </LinearLayout>
+                <com.sharely.share.ui.view.SolidPillToggle android:id="@+id/duplicateShieldToggle"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" android:contentDescription="@string/duplicate_shield" />
+            </LinearLayout>
+
             <LinearLayout style="@style/Widget.ShareLy.Column" android:background="@drawable/bg_card_solid" android:padding="16dp">
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/save_path" android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
@@ -116,7 +143,11 @@
                     android:text="@string/upload_storage_permission" />
             </LinearLayout>
 
-            <LinearLayout style="@style/Widget.ShareLy.SettingsRow" android:layout_marginTop="4dp">
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_marginTop="20dp">
+            <TextView style="@style/Widget.ShareLy.SectionLabel" android:text="@string/settings_screen" />
+            <LinearLayout style="@style/Widget.ShareLy.SettingsRow">
                 <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:text="@string/keep_awake" android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
@@ -126,6 +157,25 @@
                 <com.sharely.share.ui.view.SolidPillToggle
                     android:id="@+id/awakeToggle" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_marginStart="12dp" android:contentDescription="@string/keep_awake" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Widget.ShareLy.Card">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:accessibilityHeading="true" android:text="@string/idle_auto_off_title"
+                android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:text="@string/idle_auto_off_hint"
+                android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+            <LinearLayout style="@style/Widget.ShareLy.ChoiceBar" android:layout_marginTop="12dp">
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/idleTen" style="@style/Widget.ShareLy.Button.RoomChoice"
+                    android:paddingStart="4dp" android:paddingEnd="4dp" android:text="@string/idle_auto_off_ten" />
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/idleFifteen" style="@style/Widget.ShareLy.Button.RoomChoice"
+                    android:layout_marginStart="4dp" android:paddingStart="4dp" android:paddingEnd="4dp" android:text="@string/idle_auto_off_fifteen" />
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/idleThirty" style="@style/Widget.ShareLy.Button.RoomChoice"
+                    android:layout_marginStart="4dp" android:paddingStart="4dp" android:paddingEnd="4dp" android:text="@string/idle_auto_off_thirty" />
+                <androidx.appcompat.widget.AppCompatButton android:id="@+id/idleNever" style="@style/Widget.ShareLy.Button.RoomChoice"
+                    android:layout_marginStart="4dp" android:paddingStart="4dp" android:paddingEnd="4dp" android:text="@string/idle_auto_off_never" />
             </LinearLayout>
         </LinearLayout>
 

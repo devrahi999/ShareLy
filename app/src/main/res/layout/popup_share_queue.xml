@@ -5,6 +5,9 @@
     <TextView android:id="@+id/pinHint" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:text="@string/share_confirmation_pin"
         android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+    <TextView android:id="@+id/protectionHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="@string/view_once_local_hint" android:textColor="@color/color_amber_text"
+        android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" android:visibility="gone" />
     <LinearLayout style="@style/Widget.ShareLy.Row" android:layout_marginTop="16dp">
         <androidx.appcompat.widget.AppCompatButton android:id="@+id/cancelButton" style="@style/Widget.ShareLy.Button.Raised"
             android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="@string/cancel" />

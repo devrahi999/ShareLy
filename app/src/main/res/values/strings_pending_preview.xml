@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="incoming_preview_title">In-App Preview</string>
+    <string name="incoming_preview_file">Preview %1$s</string>
+    <string name="incoming_preview_close">Close preview</string>
+    <string name="incoming_preview_loading">Loading preview…</string>
+    <string name="incoming_preview_failed">Preview unavailable for this file</string>
+    <string name="incoming_preview_audio">Audio preview</string>
+    <string name="incoming_preview_play">Play</string>
+    <string name="incoming_preview_pause">Pause</string>
+    <string name="incoming_preview_seek">Playback position</string>
+    <string name="incoming_preview_timeline">%1$s / %2$s</string>
+    <string name="incoming_preview_page">Page %1$d of %2$d</string>
+    <string name="incoming_preview_previous">Previous</string>
+    <string name="incoming_preview_next">Next</string>
+    <string name="incoming_preview_text_empty">This text file is empty.</string>
+    <string name="incoming_preview_text_truncated">Preview truncated. Save the file to read the rest.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.ShareLy.Column"
+    android:focusable="true" android:gravity="center_horizontal" android:importantForAccessibility="yes">
+
+    <FrameLayout android:layout_width="40dp" android:layout_height="40dp"
+        android:background="@drawable/bg_radar_avatar" android:importantForAccessibility="no">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_width="20dp" android:layout_height="20dp"
+            android:layout_gravity="center" android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ic_nearby_phone" app:tint="@color/color_telemetry" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_width="7dp" android:layout_height="7dp"
+            android:layout_gravity="top|end" android:layout_marginTop="4dp" android:layout_marginEnd="3dp"
+            android:importantForAccessibility="no" app:srcCompat="@drawable/ic_status_dot" app:tint="@color/color_telemetry" />
+    </FrameLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/peerName"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+        android:background="@drawable/bg_pill_elevated" android:ellipsize="end" android:gravity="center"
+        android:includeFontPadding="false" android:importantForAccessibility="no" android:maxLines="1"
+        android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp"
+        android:singleLine="true" android:textAppearance="@style/TextAppearance.ShareLy.RadarLabel" android:textDirection="firstStrong" />
+</LinearLayout>

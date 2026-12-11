@@ -27,6 +27,8 @@
             android:gravity="center" android:textColor="@color/color_amber_text" android:visibility="gone" />
         <TextView android:id="@+id/liveDevices" style="@style/Widget.ShareLy.LegalBody"
             android:gravity="center" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+        <TextView android:id="@+id/voiceShareLabel" style="@style/Widget.ShareLy.LegalBody"
+            android:gravity="center" android:text="@string/voice_note" android:visibility="gone" />
 
         <LinearLayout android:id="@+id/codeActions" style="@style/Widget.ShareLy.Row" android:layout_marginTop="12dp">
             <androidx.appcompat.widget.AppCompatButton android:id="@+id/copyCode" style="@style/Widget.ShareLy.Button.Secondary"
@@ -41,7 +43,7 @@
             android:text="@string/online_stop_session" android:textColor="@color/color_danger" />
     </LinearLayout>
 
-    <LinearLayout style="@style/Widget.ShareLy.Card" android:layout_marginTop="12dp">
+    <LinearLayout android:id="@+id/queueCard" style="@style/Widget.ShareLy.Card" android:layout_marginTop="12dp">
         <LinearLayout style="@style/Widget.ShareLy.Row">
             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:accessibilityHeading="true" android:text="@string/online_queue_title"
@@ -69,6 +71,7 @@
         <androidx.appcompat.widget.AppCompatButton android:id="@+id/manageQueue" style="@style/Widget.ShareLy.Button.Secondary"
             android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
             android:text="@string/manage_queue" android:visibility="gone" />
+        <include android:id="@+id/sendPrivacy" layout="@layout/view_share_privacy" />
     </LinearLayout>
 
     <LinearLayout android:id="@+id/generateCard" style="@style/Widget.ShareLy.Card"
@@ -80,5 +83,6 @@
         <androidx.appcompat.widget.AppCompatButton android:id="@+id/generateCode" style="@style/Widget.ShareLy.Button"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
             android:enabled="false" android:text="@string/online_generate" />
+        <include android:id="@+id/voiceComposer" layout="@layout/view_voice_composer" />
     </LinearLayout>
 </LinearLayout>

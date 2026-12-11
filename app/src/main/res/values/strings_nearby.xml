@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_reconnecting">Reconnecting to continue sending…</string>
+    <string name="nearby_title">Nearby ShareLy phones</string>
+    <string name="nearby_searching">Searching nearby ShareLy phones...</string>
+    <string name="nearby_no_lan">Nearby isn’t available on this connection.</string>
+    <string name="nearby_list_empty">No nearby phones right now.</string>
+    <string name="nearby_more_count">+%1$d</string>
+    <string name="nearby_more_description">Show all nearby phones, %1$d more</string>
+    <string name="nearby_peer_description">Send to %1$s</string>
+    <string name="nearby_target_banner">Sending directly to %1$s</string>
+    <string name="nearby_target_send">Send to %1$s (%2$s)</string>
+    <string name="nearby_clear_target">Clear nearby destination</string>
+    <string name="nearby_target_gone">That phone is no longer available nearby. Your files are still queued.</string>
+    <string name="nearby_sender_busy">Wait for your current Nearby transfer to finish.</string>
+    <string name="nearby_private_hint">The selected phone can view these files once without saving them.</string>
+    <string name="nearby_target_send_hint">The other phone must accept. This won’t post your files to the browser.</string>
+    <string name="nearby_accept">Accept</string>
+    <string name="nearby_decline">Decline</string>
+    <string name="nearby_approval_title">From %1$s</string>
+    <string name="nearby_approval_files">Receive %1$s (%2$s)?</string>
+    <string name="nearby_approval_hint">Only accept files from a device you recognize. This approval doesn’t unlock the browser portal.</string>
+    <string name="nearby_preparing">Preparing files for %1$s…</string>
+    <string name="nearby_awaiting">Waiting for %1$s to accept…</string>
+    <string name="nearby_sending">Sending to %1$s</string>
+    <string name="nearby_receiving">Receiving from %1$s</string>
+    <string name="nearby_delivered">Files delivered to %1$s.</string>
+    <string name="nearby_for_review">Files delivered to %1$s. Check that phone for files to review.</string>
+    <string name="nearby_declined">%1$s declined the transfer.</string>
+    <string name="nearby_expired">The request to %1$s timed out. Try again.</string>
+    <string name="nearby_busy">%1$s is busy. Try again when its transfer finishes.</string>
+    <string name="nearby_unavailable">%1$s is no longer accepting requests. Keep ShareLy open on both devices.</string>
+    <string name="nearby_failed">Couldn’t send to %1$s. Check the connection and that the files are still available.</string>
+    <string name="nearby_storage">%1$s couldn’t save the files. Check storage access and available space.</string>
+    <string name="nearby_too_large">Nearby batches can include up to 100 files and 8 GiB.</string>
+    <string name="nearby_canceled">Nearby transfer canceled.</string>
+    <string name="nearby_meter">%1$s · %2$.2f MB/s</string>
+</resources>

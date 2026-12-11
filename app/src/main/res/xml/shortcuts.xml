@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 7.1–9: both Send shortcuts are static because Direct Share shortcuts are unavailable. -->
+    <shortcut
+        android:shortcutId="shortcut_scan_qr"
+        android:enabled="true"
+        android:icon="@drawable/ic_share_shortcut_scan"
+        android:shortcutShortLabel="@string/scan_qr">
+        <intent
+            android:action="com.sharely.share.action.SCAN_QR"
+            android:targetPackage="com.sharely.share"
+            android:targetClass="com.sharely.share.ui.main.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_send_local"
+        android:enabled="true"
+        android:icon="@drawable/ic_share_shortcut_local"
+        android:shortcutShortLabel="@string/shortcut_send_local_label">
+        <intent
+            android:action="com.sharely.share.action.OPEN_LOCAL_SEND"
+            android:targetPackage="com.sharely.share"
+            android:targetClass="com.sharely.share.ui.main.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_send_online"
+        android:enabled="true"
+        android:icon="@drawable/ic_share_shortcut_online"
+        android:shortcutShortLabel="@string/online_send">
+        <intent
+            android:action="com.sharely.share.action.OPEN_ONLINE_SEND"
+            android:targetPackage="com.sharely.share"
+            android:targetClass="com.sharely.share.ui.main.MainActivity" />
+    </shortcut>
+</shortcuts>

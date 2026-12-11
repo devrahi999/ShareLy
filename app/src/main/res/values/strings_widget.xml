@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Quickly start local Wi-Fi sharing or jump to Send Local, Send Online, and Scan QR from your home screen.</string>
+    <string name="widget_sharing_active">Sharing Active · Tap to stop</string>
+    <string name="widget_sharing_off">Local Sharing Off · Tap to start</string>
+    <string name="widget_start_local">Start local sharing</string>
+    <string name="widget_stop_local">Stop local sharing</string>
+    <string name="widget_setup_local">Open ShareLy to set up local sharing</string>
+</resources>

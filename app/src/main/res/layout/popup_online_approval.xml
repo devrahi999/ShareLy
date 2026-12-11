@@ -5,7 +5,8 @@
 
     <LinearLayout style="@style/Widget.ShareLy.Column" android:padding="20dp">
         <TextView android:id="@+id/requestTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:accessibilityHeading="true" android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
+            android:accessibilityHeading="true" android:ellipsize="end" android:maxLines="1" android:singleLine="true"
+            android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
         <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/online_approval_hint" />
 
         <LinearLayout style="@style/Widget.ShareLy.Row" android:layout_marginTop="16dp">

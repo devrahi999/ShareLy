@@ -1,5 +1,6 @@
 package com.sharely.share.p2p
 
+import com.sharely.share.data.repository.finishSha256
 import com.sharely.share.p2p.P2pProtocol.Control
 import java.security.MessageDigest
 import org.junit.Assert.assertEquals

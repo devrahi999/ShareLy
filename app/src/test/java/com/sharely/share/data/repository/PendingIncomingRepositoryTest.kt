@@ -1,11 +1,18 @@
 package com.sharely.share.data.repository
 
+import com.sharely.share.data.IncomingFileSaver
+import com.sharely.share.server.ExistingDownload
 import com.sharely.share.server.PendingUpload
 import com.sharely.share.server.SavedUpload
 import com.sharely.share.server.TransferStorage
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -53,6 +60,43 @@ class PendingIncomingRepositoryTest {
     }
 
     @Test
+    fun concurrentBatchesAppendEveryDuplicateNameInBatchOrder() = runBlocking {
+        val cache = temporary.newFolder("concurrent-uploads")
+        val repository = PendingIncomingRepository(cache)
+        val session = repository.beginSession()
+        try {
+            val start = CompletableDeferred<Unit>()
+            val writes = List(12) { batch ->
+                async(Dispatchers.IO) {
+                    val files = List(3) { index ->
+                        val cached = session.prepareUpload("report.pdf")
+                        val bytes = byteArrayOf(batch.toByte(), index.toByte())
+                        cached.openOutputStream().use { it.write(bytes) }
+                        PendingIncomingFile(cached.id, "report.pdf", 2L, "application/pdf", "Sender $batch", cached.file, 1L) to bytes
+                    }
+                    start.await()
+                    session.enqueue(files.map { it.first })
+                    files
+                }
+            }
+            start.complete(Unit)
+            val batches = writes.awaitAll()
+            val queued = repository.files.value
+            assertEquals(36, queued.size)
+            assertEquals(36, queued.map { it.id }.toSet().size)
+            assertEquals(36, queued.map { it.tempFile }.toSet().size)
+            assertEquals(batches.map { batch -> batch.map { it.first } }.toSet(), queued.chunked(3).toSet())
+            for ((file, bytes) in batches.flatten()) {
+                assertArrayEquals(bytes, file.tempFile.readBytes())
+            }
+        } finally {
+            session.close()
+        }
+        assertTrue(repository.files.value.isEmpty())
+        assertTrue(cache.resolve("incoming_pending").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
     fun stoppingDuringManualSaveDiscardsTheUnpublishedDownload() = runBlocking {
         val repository = PendingIncomingRepository(temporary.newFolder("cache"))
         val session = repository.beginSession()
@@ -65,11 +109,12 @@ class PendingIncomingRepositoryTest {
         val storage = object : TransferStorage {
             override fun openDownload(file: StagedFile) = error("Unexpected download")
             override fun canReceiveUploads() = true
-            override fun prepareUpload(name: String, mimeType: String) = object : PendingUpload {
+            override fun prepareUpload(name: String, mimeType: String, relativePath: String?) = object : PendingUpload {
                 override fun openOutputStream() = object : ByteArrayOutputStream() {
                     override fun close() = session.close()
                 }
-                override fun publish(): SavedUpload {
+                override fun openInputStream() = error("Unexpected read")
+                override fun publish(replacing: ExistingDownload?): SavedUpload {
                     published = true
                     return SavedUpload(name, "content://download/sample.txt")
                 }
@@ -77,7 +122,7 @@ class PendingIncomingRepositoryTest {
             }
         }
 
-        assertEquals(IncomingSaveResult(saved = 0, failed = 1), repository.save(setOf(cached.id), storage, null))
+        assertEquals(IncomingSaveResult(saved = 0, failed = 1), repository.save(setOf(cached.id), IncomingFileSaver(storage), null))
         assertFalse(published)
         assertTrue(discarded)
         assertFalse(cached.file.exists())

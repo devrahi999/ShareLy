@@ -15,7 +15,11 @@ import java.text.NumberFormat
 import kotlinx.coroutines.delay
 
 /** Samples atomic byte counters only while Home or Send is visible. */
-internal class DashboardTelemetry(private val home: TabShareBinding, private val send: TabSendBinding) {
+internal class DashboardTelemetry(
+    private val home: TabShareBinding,
+    private val send: TabSendBinding,
+    private val onNearbySamples: (List<TransferSample>) -> Unit,
+) {
     private val context get() = home.root.context
     private val percent = NumberFormat.getPercentInstance(context.resources.configuration.locales[0])
 
@@ -41,7 +45,11 @@ internal class DashboardTelemetry(private val home: TabShareBinding, private val
         }
         val rate = samples.sumOf(TransferSample::bytesPerSecond)
         val speed = rate.takeIf { it > 0 }?.let { context.getString(R.string.transfer_rate, size(it)) }
-        home.browsersButton.setIfChanged(if (speed == null) browsers else context.getString(R.string.browser_summary_format, browsers, speed))
+        val browserSpeed = samples.filterNot { it.transfer.nearby }.sumOf(TransferSample::bytesPerSecond)
+        val browserLabel = if (browserSpeed == 0L) browsers else context.getString(R.string.browser_summary_format, browsers,
+            context.getString(R.string.transfer_rate, size(browserSpeed)))
+        home.browsersButton.setIfChanged(browserLabel)
+        onNearbySamples(samples.filter { it.transfer.nearby })
 
         val active = samples.isNotEmpty()
         val sample = samples.singleOrNull()
@@ -49,7 +57,7 @@ internal class DashboardTelemetry(private val home: TabShareBinding, private val
         val upload = transfer?.direction == TransferDirection.UPLOAD
         val bytes = samples.sumOf(TransferSample::bytes)
         // Multipart Content-Length includes its envelope, not just file bytes. Do not show it as a file total.
-        val total = transfer?.totalBytes?.takeIf { it > 0L && !upload }
+        val total = transfer?.totalBytes?.takeIf { it > 0L && (!upload || transfer.nearby) }
         val fraction = total?.let { (bytes.toDouble() / it).coerceIn(0.0, 1.0) }
         send.transferRing.show(if (active) fraction?.toFloat() else 0f)
         send.transferPercent.setIfChanged(fraction?.let(percent::format) ?: context.getString(R.string.not_available_dash))

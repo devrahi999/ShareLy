@@ -1,6 +1,12 @@
 package com.sharely.share.p2p
 
+import com.sharely.share.data.ShareMode
+import com.sharely.share.data.acceptsPrivateBatch
 import com.sharely.share.data.repository.FileQueueRepository
+import com.sharely.share.data.repository.finishSha256
+import com.sharely.share.data.repository.isSha256
+import com.sharely.share.server.MAX_RELATIVE_PATH_BYTES
+import com.sharely.share.server.safeRelativeDirectory
 import java.security.MessageDigest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -20,9 +26,16 @@ internal object P2pProtocol {
     const val PREPARATION_MILLIS = 15 * 60 * 1000L
 
     sealed interface Control {
-        data class Manifest(val senderDevice: String, val fileCount: Int, val totalBytes: Long) : Control
-        data class FileStart(val index: Int, val name: String, val size: Long, val mimeType: String, val sha256: String) : Control
+        data class Manifest(
+            val senderDevice: String, val fileCount: Int, val totalBytes: Long, val mode: ShareMode = ShareMode.FILES,
+            val resumeSenderId: String? = null,
+        ) : Control
+        data object ResumeReady : Control
+        data class FileStart(
+            val index: Int, val name: String, val size: Long, val mimeType: String, val sha256: String, val relativePath: String? = null,
+        ) : Control
         data class FileEnd(val index: Int, val sha256: String) : Control
+        data class FileResumeOffset(val index: Int, val offset: Long) : Control
         // Reverse direction only. Limit application bytes in flight even if SCTP is faster than disk.
         data class WindowAck(val index: Int, val receivedBytes: Long) : Control
         data object SessionComplete : Control
@@ -33,11 +46,17 @@ internal object P2pProtocol {
     fun encode(control: Control): Frame = Frame(buildJsonObject {
         when (control) {
             is Control.Manifest -> {
-                put("type", "MANIFEST")
+                put("type", when (control.mode) {
+                    ShareMode.FILES -> "MANIFEST"
+                    ShareMode.VIEW_ONCE -> "VIEW_ONCE"
+                    ShareMode.VOICE_NOTE -> "VOICE_NOTE"
+                })
                 put("senderDevice", control.senderDevice)
                 put("fileCount", control.fileCount)
                 put("totalBytes", control.totalBytes)
+                control.resumeSenderId?.let { put("resumeSenderId", it) }
             }
+            Control.ResumeReady -> put("type", "RESUME_READY")
             is Control.FileStart -> {
                 put("type", "FILE_START")
                 put("index", control.index)
@@ -45,11 +64,17 @@ internal object P2pProtocol {
                 put("size", control.size)
                 put("mimeType", control.mimeType)
                 put("sha256", control.sha256)
+                safeRelativeDirectory(control.relativePath)?.let { put("relativePath", it) }
             }
             is Control.FileEnd -> {
                 put("type", "FILE_END")
                 put("index", control.index)
                 put("sha256", control.sha256)
+            }
+            is Control.FileResumeOffset -> {
+                put("type", "FILE_RESUME_OFFSET")
+                put("index", control.index)
+                put("offset", control.offset)
             }
             is Control.WindowAck -> {
                 put("type", "WINDOW_ACK")
@@ -70,20 +95,33 @@ internal object P2pProtocol {
             null
         } ?: invalidProtocol()
 
-        return when (fields.string("type", 16)) {
-            "MANIFEST" -> Control.Manifest(
+        return when (val type = fields.string("type", 24)) {
+            "MANIFEST", "VIEW_ONCE", "VOICE_NOTE" -> Control.Manifest(
                 fields.string("senderDevice", 160),
                 fields.int("fileCount", 1..FileQueueRepository.MAX_FILES),
                 fields.size("totalBytes"),
-            )
+                when (type) {
+                    "VIEW_ONCE" -> ShareMode.VIEW_ONCE
+                    "VOICE_NOTE" -> ShareMode.VOICE_NOTE
+                    else -> ShareMode.FILES
+                },
+                if ("resumeSenderId" in fields) fields.string("resumeSenderId", 128).also {
+                    protocolCheck(type == "MANIFEST" && isOnlineUid(it))
+                } else null,
+            ).also { protocolCheck(it.mode == ShareMode.FILES || it.mode.acceptsPrivateBatch(it.fileCount, it.totalBytes)) }
+            "RESUME_READY" -> Control.ResumeReady
             "FILE_START" -> Control.FileStart(
                 fields.int("index", 0 until FileQueueRepository.MAX_FILES),
                 fields.string("name", 512),
                 fields.size("size"),
                 fields.string("mimeType", 120),
                 fields.hash(),
+                if ("relativePath" in fields) safeRelativeDirectory(fields.string("relativePath", MAX_RELATIVE_PATH_BYTES)) else null,
             )
             "FILE_END" -> Control.FileEnd(fields.int("index", 0 until FileQueueRepository.MAX_FILES), fields.hash())
+            "FILE_RESUME_OFFSET" -> Control.FileResumeOffset(
+                fields.int("index", 0 until FileQueueRepository.MAX_FILES), fields.size("offset"),
+            )
             "WINDOW_ACK" -> Control.WindowAck(
                 fields.int("index", 0 until FileQueueRepository.MAX_FILES),
                 fields.size("receivedBytes").also { protocolCheck(it > 0 && it % MAX_BUFFERED_BYTES == 0L) },
@@ -115,17 +153,6 @@ internal fun protocolCheck(condition: Boolean) {
 }
 
 private fun invalidProtocol(): Nothing = throw P2pException("The other device sent an invalid transfer frame.")
-
-private const val HEX = "0123456789abcdef"
-
-internal fun isSha256(value: String) = value.length == 64 && value.all { it in HEX }
-
-internal fun MessageDigest.finishSha256(): String = buildString(64) {
-    for (byte in digest()) {
-        val value = byte.toInt() and 0xff
-        append(HEX[value ushr 4]).append(HEX[value and 0xf])
-    }
-}
 
 internal fun sameSha256(first: String, second: String) = isSha256(first) && isSha256(second) &&
     MessageDigest.isEqual(first.encodeToByteArray(), second.encodeToByteArray())

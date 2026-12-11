@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+    android:layout_marginTop="8dp" android:visibility="gone">
+
+    <LinearLayout style="@style/Widget.ShareLy.Card" android:background="@drawable/bg_card_solid">
+        <TextView android:id="@+id/duplicateMessage" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite" android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle"
+            android:textColor="@color/color_amber_text" />
+        <TextView android:id="@+id/duplicateHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="@string/duplicate_shield_choices"
+            android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+
+        <LinearLayout android:id="@+id/duplicateFiles" style="@style/Widget.ShareLy.Column" android:layout_marginTop="8dp" />
+        <TextView android:id="@+id/moreDuplicates" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" android:visibility="gone" />
+
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/keepBothButton" style="@style/Widget.ShareLy.Button"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:text="@string/duplicate_keep_both" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/skipDuplicatesButton" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="@string/duplicate_skip" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/replaceButton" style="@style/Widget.ShareLy.Button.Raised"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="@string/duplicate_replace" android:textColor="@color/queue_danger_text" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/notNowButton" style="@style/Widget.ShareLy.Button.Pill"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp" android:text="@string/duplicate_not_now" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

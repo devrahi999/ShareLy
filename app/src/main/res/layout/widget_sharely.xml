@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_sharely"
+    android:forceDarkAllowed="false"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:baselineAligned="false" android:gravity="center_vertical">
+
+        <ImageView android:layout_width="36dp" android:layout_height="36dp"
+            android:background="@drawable/bg_widget_brand" android:importantForAccessibility="no"
+            android:scaleType="fitCenter" android:src="@drawable/logo_sly" />
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="8dp" android:layout_marginEnd="6dp" android:orientation="vertical">
+
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:fontFamily="@font/syne_bold" android:includeFontPadding="false"
+                android:maxLines="1" android:text="@string/app_name" android:textColor="@color/widget_text_primary"
+                android:textSize="16sp" />
+
+            <TextView android:id="@+id/widgetSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="3dp" android:ellipsize="end" android:fontFamily="@font/jakarta_regular"
+                android:includeFontPadding="false" android:maxLines="2" android:text="@string/widget_sharing_off"
+                android:textColor="@color/widget_text_secondary" android:textSize="11sp" />
+        </LinearLayout>
+
+        <ImageButton android:id="@+id/widgetPower" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="@drawable/bg_widget_power_idle" android:backgroundTint="@null"
+            android:contentDescription="@string/widget_start_local" android:padding="12dp" android:scaleType="fitCenter"
+            android:src="@drawable/ic_widget_power_idle" android:stateListAnimator="@null" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:baselineAligned="false">
+
+        <TextView android:id="@+id/widgetSendLocal" style="@style/Widget.ShareLy.HomeAction"
+            android:text="@string/shortcut_send_local_label" />
+
+        <TextView android:id="@+id/widgetSendOnline" style="@style/Widget.ShareLy.HomeAction"
+            android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:text="@string/online_send" />
+
+        <TextView android:id="@+id/widgetScanQr" style="@style/Widget.ShareLy.HomeAction"
+            android:text="@string/scan_qr" />
+    </LinearLayout>
+</LinearLayout>

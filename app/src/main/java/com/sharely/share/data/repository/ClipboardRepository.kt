@@ -29,7 +29,7 @@ class ClipboardRepository(private val now: () -> Long = System::currentTimeMilli
         return true
     }
 
-    private companion object {
-        const val MAX_CLIPBOARD_LENGTH = 4096
+    companion object {
+        internal const val MAX_CLIPBOARD_LENGTH = 4096
     }
 }

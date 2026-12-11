@@ -16,6 +16,7 @@ import com.google.firebase.database.MutableData
 import com.google.firebase.database.Query
 import com.google.firebase.database.Transaction
 import com.google.firebase.database.ValueEventListener
+import com.sharely.share.nearby.canonicalUuid
 import com.sharely.share.p2p.signaling.model.SignalingIceCandidate
 import com.sharely.share.p2p.signaling.model.SignalingPeer
 import java.util.UUID
@@ -39,9 +40,18 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 internal data class P2pRoomKey(val otp: String, val roomId: String)
 internal data class P2pHostRoom(val key: P2pRoomKey, val window: JoinWindow)
-internal data class P2pPeerHandle(val room: P2pRoomKey, val id: String, val role: P2pRole)
+internal data class P2pPeerHandle(val room: P2pRoomKey, val id: String, val role: P2pRole, val recovery: P2pRecovery? = null)
+internal data class P2pRecovery(val senderId: String, val receiverId: String, val ticket: String, val attempt: Int)
 internal data class P2pJoin(val peer: P2pPeerHandle, val senderDeviceName: String, val window: JoinWindow)
-internal data class P2pPeerRequest(val peer: P2pPeerHandle, val receiverDeviceName: String)
+internal data class P2pPeerRequest(val peer: P2pPeerHandle, val receiverDeviceName: String, val canResume: Boolean)
+
+internal fun P2pPeerHandle.forReconnect(senderId: String, attempt: Int): P2pPeerHandle {
+    val receiverId = id.substringBefore(':')
+    val ticket = id.substringAfter(':', "")
+    protocolCheck(isOnlineUid(senderId) && isOnlineUid(receiverId) && senderId != receiverId &&
+        canonicalUuid(ticket) != null && attempt in 1..ONLINE_RECONNECT_ATTEMPTS)
+    return copy(recovery = P2pRecovery(senderId, receiverId, ticket, attempt))
+}
 
 internal val JoinWindow.remainingMillis get() = remainingMillis(SystemClock.elapsedRealtime())
 
@@ -53,6 +63,8 @@ internal class FirebaseSignalingRepository(private val context: Context) {
     private val database by lazy { FirebaseDatabase.getInstance(firebase) }
     private val auth by lazy { FirebaseAuth.getInstance(firebase) }
     private var pendingSignIn: Task<AuthResult>? = null
+
+    fun signedInUid(): String? = auth.currentUser?.uid?.takeIf(::isOnlineUid)
 
     suspend fun createRoom(deviceName: String, options: P2pSendOptions): P2pHostRoom {
         val (uid, clock) = connect()
@@ -119,7 +131,7 @@ internal class FirebaseSignalingRepository(private val context: Context) {
         try {
             awaitWrite { databaseWrite { peer.onDisconnect().removeValue(it) } }
             try {
-                awaitWrite { databaseWrite { peer.setValue(claim, it) } }
+                awaitWrite { databaseWrite { peer.setValue(claim + ("resumeProtocol" to 1), it) } }
             } catch (denied: SignalAccessDenied) {
                 // A lost acknowledgement can replay a claim; the same request is safe to resume.
                 if (readPeer(handle) == null) {
@@ -128,7 +140,8 @@ internal class FirebaseSignalingRepository(private val context: Context) {
                     val ownRoom = try { reference.child("senderId").read().stringValue() == uid }
                     catch (_: SignalAccessDenied) { false }
                     if (ownRoom) cannotJoin(P2pFailure.SAME_DEVICE)
-                    throw denied
+                    // Older rules know the same multi-receiver protocol, but not the resume flag.
+                    try { awaitWrite { databaseWrite { peer.setValue(claim, it) } } } catch (_: SignalAccessDenied) { throw denied }
                 }
             }
             awaitWrite { databaseWrite { peer.onDisconnect().removeValue(it) } }
@@ -146,7 +159,10 @@ internal class FirebaseSignalingRepository(private val context: Context) {
             snapshot.children.mapNotNull { child ->
                 val id = child.key ?: return@mapNotNull null
                 if (child.child("roomId").stringValue() != key.roomId) return@mapNotNull null
-                P2pPeerRequest(P2pPeerHandle(key, id, P2pRole.SENDER), p2pDeviceName(child.child("receiverDeviceName").stringValue()))
+                P2pPeerRequest(
+                    P2pPeerHandle(key, id, P2pRole.SENDER), p2pDeviceName(child.child("receiverDeviceName").stringValue()),
+                    child.child("resumeProtocol").getValue(Int::class.java) == 1,
+                )
             }
         }.distinctUntilChanged()
 
@@ -157,6 +173,28 @@ internal class FirebaseSignalingRepository(private val context: Context) {
     fun observePeer(handle: P2pPeerHandle): Flow<SignalingPeer?> = peer(handle).snapshots()
         .retryOnlineListenerOnce()
         .map { it.toPeer(handle) }.distinctUntilChanged()
+
+    /** Reconnect only the devices on the original approved channel, even after its join code is gone. */
+    suspend fun openRecovery(handle: P2pPeerHandle) {
+        val key = checkNotNull(handle.recovery)
+        val (uid, clock) = connect()
+        protocolCheck(handle.role == P2pRole.SENDER && uid == key.senderId)
+        val reference = peer(handle)
+        val record = mapOf("roomId" to handle.room.roomId, "status" to PeerStatus.APPROVED.name, "expiresAt" to clock.now + 150_000L)
+        awaitWrite { databaseWrite { reference.onDisconnect().removeValue(it) } }
+        try {
+            awaitWrite { databaseWrite { reference.setValue(record, it) } }
+        } catch (denied: SignalAccessDenied) {
+            if (readPeer(handle) == null) throw denied
+        }
+        awaitWrite { databaseWrite { reference.onDisconnect().removeValue(it) } }
+    }
+
+    suspend fun awaitRecovery(handle: P2pPeerHandle) {
+        val key = checkNotNull(handle.recovery)
+        protocolCheck(handle.role == P2pRole.RECEIVER && signedInUid() == key.receiverId)
+        observePeer(handle).first { it?.peerStatus?.canSignal == true }
+    }
 
     suspend fun awaitDecision(join: P2pJoin): PeerStatus {
         val handle = join.peer
@@ -252,7 +290,8 @@ internal class FirebaseSignalingRepository(private val context: Context) {
 
     suspend fun closeRoom(key: P2pRoomKey) = discard(room(key.otp), key.roomId, cancelDisconnect = true)
 
-    suspend fun closePeer(handle: P2pPeerHandle) = discard(peer(handle), handle.room.roomId, handle.role == P2pRole.RECEIVER)
+    suspend fun closePeer(handle: P2pPeerHandle) = discard(peer(handle), handle.room.roomId,
+        cancelDisconnect = handle.role == P2pRole.RECEIVER || handle.recovery != null)
 
     private suspend fun discard(reference: DatabaseReference, roomId: String, cancelDisconnect: Boolean) {
         val removedOrGone = signalBestEffort {
@@ -310,7 +349,9 @@ internal class FirebaseSignalingRepository(private val context: Context) {
 
     private suspend fun readPeer(handle: P2pPeerHandle) = peer(handle).read().toPeer(handle)
 
-    private fun peer(handle: P2pPeerHandle) = room(handle.room.otp).child("peers").child(handle.id)
+    private fun peer(handle: P2pPeerHandle) = handle.recovery?.let {
+        database.getReference("p2p_reconnect").child(it.senderId).child(it.receiverId).child(it.ticket).child("r${it.attempt}")
+    } ?: room(handle.room.otp).child("peers").child(handle.id)
     private fun room(otp: String) = database.getReference("p2p_rooms").child(otp.also(::checkOtp))
 
     private fun checkOtp(otp: String) {

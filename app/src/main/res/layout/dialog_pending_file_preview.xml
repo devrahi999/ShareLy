@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.ShareLy.Column"
+    android:layout_height="match_parent"
+    android:background="@color/color_background"
+    android:padding="@dimen/page_margin">
+
+    <LinearLayout style="@style/Widget.ShareLy.Row">
+        <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_marginEnd="12dp">
+            <TextView style="@style/Widget.ShareLy.SectionLabel" android:layout_marginBottom="4dp"
+                android:text="@string/incoming_preview_title" />
+            <TextView android:id="@+id/previewFileName" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:maxLines="1" android:singleLine="true" android:textDirection="firstStrong"
+                android:textAppearance="@style/TextAppearance.ShareLy.Title" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/closeButton" style="@style/Widget.ShareLy.IconButton"
+            android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+            android:contentDescription="@string/incoming_preview_close" app:srcCompat="@drawable/ic_close" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/protectedPreviewNote" style="@style/Widget.ShareLy.Pill"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:background="@drawable/bg_pill_amber" android:text="@string/view_once_deletes"
+        android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" android:textColor="@color/color_on_amber"
+        android:visibility="gone" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="12dp">
+        <ImageView android:id="@+id/previewImage" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:background="@drawable/bg_card_solid" android:contentDescription="@string/incoming_preview_title" android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <FrameLayout android:id="@+id/videoFrame" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:background="@drawable/bg_card_solid" android:visibility="gone" />
+
+        <include android:id="@+id/audioPreview" layout="@layout/view_pending_audio_preview" />
+
+        <ScrollView android:id="@+id/textPreview" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:background="@drawable/bg_card_solid" android:padding="16dp" android:visibility="gone">
+            <LinearLayout style="@style/Widget.ShareLy.Column">
+                <TextView android:id="@+id/previewText" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ShareLy.Body" android:textColor="@color/color_text_primary"
+                    android:saveEnabled="false" android:textIsSelectable="true" />
+                <TextView android:id="@+id/textTruncated" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:text="@string/incoming_preview_text_truncated"
+                    android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" android:textColor="@color/color_amber_text"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout android:id="@+id/previewLoading" style="@style/Widget.ShareLy.Column"
+            android:layout_width="wrap_content" android:layout_gravity="center" android:gravity="center_horizontal">
+            <ProgressBar android:layout_width="32dp" android:layout_height="32dp" android:indeterminateTint="@color/color_primary"
+                android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:text="@string/incoming_preview_loading" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/previewError" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:accessibilityLiveRegion="polite" android:gravity="center"
+            android:text="@string/incoming_preview_failed" android:textAppearance="@style/TextAppearance.ShareLy.Body"
+            android:textColor="@color/color_danger" android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout android:id="@+id/pdfControls" style="@style/Widget.ShareLy.Row" android:layout_marginTop="12dp"
+        android:visibility="gone">
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/previousPage" style="@style/Widget.ShareLy.Button.Secondary"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:enabled="false"
+            android:text="@string/incoming_preview_previous" />
+        <TextView android:id="@+id/pageNumber" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:accessibilityLiveRegion="polite"
+            android:gravity="center" android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/nextPage" style="@style/Widget.ShareLy.Button.Secondary"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:enabled="false"
+            android:text="@string/incoming_preview_next" />
+    </LinearLayout>
+</LinearLayout>

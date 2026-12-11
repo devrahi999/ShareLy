@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+    android:visibility="gone">
+    <LinearLayout style="@style/Widget.ShareLy.Card" android:layout_marginTop="0dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/incoming_preview_audio" android:textAppearance="@style/TextAppearance.ShareLy.Label" />
+        <include android:id="@+id/controls" layout="@layout/view_audio_controls" />
+    </LinearLayout>
+</ScrollView>

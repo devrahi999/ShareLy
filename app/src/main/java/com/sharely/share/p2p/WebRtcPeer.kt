@@ -64,10 +64,10 @@ internal class WebRtcPeer(
     private val connection = factory.createPeerConnection(config, object : PeerConnection.Observer {
         override fun onIceCandidate(candidate: IceCandidate) { localCandidates.trySend(candidate) }
         override fun onIceConnectionChange(state: PeerConnection.IceConnectionState) {
-            if (state == PeerConnection.IceConnectionState.FAILED) reportFailure("Could not maintain the connection to the other device.")
+            if (state == PeerConnection.IceConnectionState.FAILED) reportConnectionLost("Could not maintain the connection to the other device.")
         }
         override fun onConnectionChange(newState: PeerConnection.PeerConnectionState) {
-            if (newState == PeerConnection.PeerConnectionState.FAILED) reportFailure("Could not connect to the other device.")
+            if (newState == PeerConnection.PeerConnectionState.FAILED) reportConnectionLost("Could not connect to the other device.")
         }
         override fun onDataChannel(channel: DataChannel) {
             if (role == P2pRole.RECEIVER) attachChannel(channel) else rejectChannel(channel)
@@ -148,6 +148,10 @@ internal class WebRtcPeer(
         if (!closing.get()) failure.complete(P2pException(message))
     }
 
+    private fun reportConnectionLost(message: String) {
+        if (!closing.get()) failure.complete(OnlineConnectionLost(message))
+    }
+
     override fun close() {
         if (!closing.compareAndSet(false, true)) return
         localCandidates.cancel()
@@ -199,7 +203,7 @@ internal class WebRtcDataChannel(private val channel: DataChannel, private val r
             DataChannel.State.OPEN -> opened.complete(Unit)
             DataChannel.State.CLOSED -> {
                 incoming.close() // Keep any queued acknowledgements readable after the peer closes.
-                opened.completeExceptionally(P2pException("The data channel closed before connecting."))
+                opened.completeExceptionally(OnlineConnectionLost("The data channel closed before connecting."))
                 closed.complete(Unit)
             }
             else -> Unit
@@ -226,12 +230,12 @@ internal class WebRtcDataChannel(private val channel: DataChannel, private val r
             if (channel.state() != DataChannel.State.OPEN) disconnected()
             channel.send(DataChannel.Buffer(ByteBuffer.wrap(frame.bytes), frame.binary))
         }
-        if (sent != true) throw P2pException("The data channel could not send a transfer frame.")
+        if (sent != true) throw OnlineConnectionLost("The data channel could not send a transfer frame.")
     }
 
     override suspend fun receive(timeoutMillis: Long): P2pProtocol.Frame {
         val frame = withTimeoutOrNull(timeoutMillis) { incoming.receiveCatching() }
-            ?: throw P2pException("The other device stopped responding.")
+            ?: throw OnlineConnectionLost("The other device stopped responding.")
         return frame.getOrNull() ?: disconnected()
     }
 
@@ -240,7 +244,7 @@ internal class WebRtcDataChannel(private val channel: DataChannel, private val r
         try { channel.unregisterObserver() } finally { channel.dispose() }
     }
 
-    private fun disconnected(): Nothing = throw P2pException("The other device disconnected before the transfer finished.")
+    private fun disconnected(): Nothing = throw OnlineConnectionLost("The other device disconnected before the transfer finished.")
 }
 
 private abstract class SdpCallbacks : SdpObserver {

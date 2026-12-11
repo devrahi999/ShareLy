@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_background">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/setupScroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/popup_max_width">
+
+        <LinearLayout style="@style/Widget.ShareLy.Column"
+            android:gravity="center_horizontal"
+            android:paddingStart="@dimen/page_margin" android:paddingEnd="@dimen/page_margin"
+            android:paddingTop="24dp" android:paddingBottom="16dp">
+
+            <TextView android:id="@+id/stepBadge" style="@style/Widget.ShareLy.Pill"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.ShareLy.Eyebrow"
+                android:textColor="@color/color_primary"
+                tools:text="STEP 1 OF 2" />
+
+            <Space android:layout_width="0dp" android:layout_height="16dp" android:layout_weight="1" />
+
+            <LinearLayout android:id="@+id/featureCard" style="@style/Widget.ShareLy.Card"
+                android:layout_marginTop="0dp" android:padding="20dp">
+
+                <LinearLayout android:id="@+id/notificationsContent" style="@style/Widget.ShareLy.Column"
+                    android:gravity="center_horizontal">
+
+                    <ImageView android:layout_width="64dp" android:layout_height="64dp"
+                        android:background="@drawable/bg_radar_avatar" android:importantForAccessibility="no"
+                        android:padding="16dp" android:scaleType="fitCenter"
+                        android:src="@drawable/ic_bell" app:tint="@color/color_primary" />
+
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp" android:accessibilityHeading="true"
+                        android:gravity="center" android:text="@string/setup_notifications_title"
+                        android:textAppearance="@style/TextAppearance.ShareLy.Brand" tools:targetApi="28" />
+
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:gravity="center"
+                        android:text="@string/setup_notifications_detail"
+                        android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+
+                    <TextView android:id="@+id/notificationStatus"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:accessibilityLiveRegion="polite"
+                        android:gravity="center" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall"
+                        android:textColor="@color/color_primary" android:visibility="gone" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/tileContent" style="@style/Widget.ShareLy.Column"
+                    android:gravity="center_horizontal" android:visibility="gone">
+
+                    <!-- Decorative preview of the panel; the text below gives the usable instructions. -->
+                    <LinearLayout style="@style/Widget.ShareLy.Column"
+                        android:background="@drawable/bg_surface_elevated"
+                        android:gravity="center_horizontal" android:importantForAccessibility="noHideDescendants" android:padding="12dp">
+
+                        <View android:layout_width="28dp" android:layout_height="4dp"
+                            android:background="@drawable/bg_pill_raised" />
+
+                        <LinearLayout style="@style/Widget.ShareLy.Row" android:layout_marginTop="10dp">
+                            <TextView style="@style/Widget.ShareLy.Pill"
+                                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                                android:background="@drawable/bg_pill_emerald"
+                                android:drawableStart="@drawable/ic_sharely_tile" android:drawablePadding="6dp"
+                                android:drawableTint="@color/color_on_primary" android:minHeight="40dp"
+                                android:ellipsize="end" android:maxLines="1" android:text="@string/app_name"
+                                android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" android:textColor="@color/color_on_primary" />
+
+                            <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp"
+                                android:background="@drawable/bg_pill_raised" android:scaleType="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_broadcast" app:tint="@color/color_text_secondary" />
+
+                            <ImageView android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp"
+                                android:background="@drawable/bg_pill_raised" android:scaleType="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_settings" app:tint="@color/color_text_secondary" />
+                        </LinearLayout>
+
+                        <FrameLayout android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_pill_raised">
+                            <View android:layout_width="56dp" android:layout_height="match_parent"
+                                android:alpha="0.48" android:background="@drawable/bg_pill_emerald" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp" android:accessibilityHeading="true"
+                        android:gravity="center" android:text="@string/setup_tile_title"
+                        android:textAppearance="@style/TextAppearance.ShareLy.Brand" tools:targetApi="28" />
+
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:gravity="center" android:text="@string/setup_tile_detail"
+                        android:textAppearance="@style/TextAppearance.ShareLy.Body" />
+
+                    <androidx.appcompat.widget.AppCompatButton android:id="@+id/addTileButton" style="@style/Widget.ShareLy.Button.Secondary"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                        android:accessibilityLiveRegion="polite" android:drawablePadding="8dp" android:drawableStart="@drawable/ic_sharely_tile"
+                        android:drawableTint="@color/color_primary" android:text="@string/setup_add_tile"
+                        android:textColor="@color/color_primary" android:visibility="gone" />
+
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" android:gravity="center" android:text="@string/setup_tile_manual"
+                        android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <Space android:layout_width="0dp" android:layout_height="16dp" android:layout_weight="1" />
+
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/laterButton" style="@style/Widget.ShareLy.Button.Secondary"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp"
+                android:paddingStart="24dp" android:paddingEnd="24dp"
+                android:text="@string/setup_later" android:textColor="@color/color_text_secondary" />
+
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/primaryButton" style="@style/Widget.ShareLy.Button"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="54dp"
+                android:text="@string/setup_grant_permission" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

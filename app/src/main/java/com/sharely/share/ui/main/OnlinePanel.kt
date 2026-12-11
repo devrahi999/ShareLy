@@ -18,6 +18,9 @@ import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.sharely.share.R
+import com.sharely.share.data.ShareMode
+import com.sharely.share.data.canShareViewOnce
+import com.sharely.share.data.repository.OnlineDraft
 import com.sharely.share.data.repository.OnlineFileQueue
 import com.sharely.share.data.repository.StagedFile
 import com.sharely.share.databinding.ItemStagedFileBinding
@@ -42,13 +45,14 @@ internal class OnlinePanel(
     onAddApps: () -> Unit,
     onManageQueue: () -> Unit,
     onReview: () -> Unit,
+    private val onModeChanged: () -> Unit,
     private val requestNotifications: () -> Unit,
     private val hideKeyboard: (View) -> Unit,
 ) {
     private val context get() = binding.root.context
     private val clipboard get() = context.getSystemService(ClipboardManager::class.java)
     private var state = transfers.state.value
-    private var draftFiles = queue.currentFiles
+    private var draft = queue.state.value
     private val customRange = P2pSendOptions.MIN_CUSTOM_LIMIT..P2pSendOptions.MAX_CUSTOM_LIMIT
     private var maxReceivers = restoredControls?.getInt(STATE_LIMIT, 1) ?: state.sendOptions?.maxReceivers ?: 1
     private var customDeviceCount = (restoredControls?.getInt(STATE_CUSTOM_LIMIT, P2pSendOptions.DEFAULT_CUSTOM_LIMIT)
@@ -69,9 +73,10 @@ internal class OnlinePanel(
             addFiles.onBouncyClick(onAddFiles)
             addApps.onBouncyClick(onAddApps)
             manageQueue.onBouncyClick(onManageQueue)
+            sendPrivacy.privacyToggle.onBouncyClick { if (!transfers.state.value.phase.isRunning) queue.toggleViewOnce() }
             generateCode.onBouncyClick {
-                val ids = draftFiles.map(StagedFile::id)
-                if (ids.isNotEmpty() && transfers.startSending(ids, P2pSendOptions(maxReceivers, expiry))) requestNotifications()
+                val ids = draft.files.map(StagedFile::id)
+                if (ids.isNotEmpty() && transfers.startSending(ids, sendOptions(), draft.viewOnce)) requestNotifications()
             }
             copyCode.onBouncyClick(::copyCode)
             shareCode.onBouncyClick(::shareCode)
@@ -107,11 +112,18 @@ internal class OnlinePanel(
             if (current.phase.isRunning && current.role != next) transfers.cancel(current.runId)
         }
         mode = next
+        onModeChanged()
         binding.receiveOnlinePanel.inputMessage.isVisible = false
         render(transfers.state.value)
     }
 
     fun blurInput() = hideKeyboard(binding.receiveOnlinePanel.codeInput)
+
+    fun voiceOptions(): P2pSendOptions? = sendOptions().takeIf {
+        mode == P2pRole.SENDER && !transfers.state.value.phase.isRunning
+    }
+
+    private fun sendOptions() = P2pSendOptions(maxReceivers, expiry)
 
     fun saveControls() = Bundle().apply {
         putInt(STATE_LIMIT, maxReceivers)
@@ -152,8 +164,8 @@ internal class OnlinePanel(
     private fun deviceLimit(limit: Int) = if (limit == P2pSendOptions.UNLIMITED) context.getString(R.string.online_limit_unlimited)
         else context.resources.getQuantityString(R.plurals.online_device_limit, limit, limit)
 
-    fun renderQueue(files: List<StagedFile>) {
-        draftFiles = files
+    fun renderQueue(next: OnlineDraft) {
+        draft = next
         render(transfers.state.value)
     }
 
@@ -201,11 +213,22 @@ internal class OnlinePanel(
         with(sendOnlinePanel) {
             root.isVisible = sending && !switching
             generateCard.isVisible = !running
-            generateCode.isEnabled = !running && draftFiles.isNotEmpty()
+            val supported = !draft.viewOnce || draft.files.all { it.canShareViewOnce() }
+            generateCode.isEnabled = !running && draft.files.isNotEmpty() && supported
             codeCard.isVisible = code != null
+            val voice = running && state.outgoingMode == ShareMode.VOICE_NOTE
+            queueCard.isVisible = !voice
+            voiceShareLabel.isVisible = voice
             if (root.isVisible) {
                 val locked = state.lockedFiles
-                renderSelection(locked ?: draftFiles, editable = locked == null)
+                if (!voice) renderSelection(locked ?: draft.files, editable = locked == null)
+                val viewOnce = if (locked == null) draft.viewOnce else state.outgoingMode == ShareMode.VIEW_ONCE
+                sendPrivacy.root.isVisible = locked == null || viewOnce
+                sendPrivacy.renderPrivacy(viewOnce, editable = locked == null, hint = when {
+                    locked == null && !supported -> R.string.view_once_unsupported
+                    viewOnce -> R.string.view_once_online_hint
+                    else -> null
+                })
             }
             if (code != null) {
                 val grouped = code.chunked(3).joinToString(" ")
@@ -260,6 +283,7 @@ internal class OnlinePanel(
             P2pPhase.WAITING_FOR_APPROVAL -> R.string.online_waiting_approval
             P2pPhase.REVIEW_REQUEST -> R.string.online_review_request
             P2pPhase.CONNECTING -> R.string.online_connecting_peer
+            P2pPhase.RECONNECTING -> R.string.online_reconnecting
             P2pPhase.TRANSFERRING -> when {
                 progress == null -> R.string.online_waiting_files
                 sender -> R.string.online_sending_files
@@ -280,6 +304,7 @@ internal class OnlinePanel(
         sessionError.isVisible = error != null
         sessionError.setTextIfChanged(error.orEmpty())
         connectingWave.isVisible = closing || state.phase == P2pPhase.PREPARING || state.phase == P2pPhase.CONNECTING ||
+            state.phase == P2pPhase.RECONNECTING ||
             (state.phase == P2pPhase.TRANSFERRING && progress == null)
         telemetry.isVisible = progress != null
         verifiedBadge.isVisible = (state.phase == P2pPhase.COMPLETE || (completed > 0 && state.transferringDevices == 0)) && progress?.percent == 100

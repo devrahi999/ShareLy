@@ -7,9 +7,11 @@ import kotlinx.coroutines.flow.update
 
 internal enum class TransferDirection { UPLOAD, DOWNLOAD }
 
-internal class ActiveTransfer(val direction: TransferDirection, total: Long?, val displayName: String?) {
+internal class ActiveTransfer(
+    val direction: TransferDirection, total: Long?, val displayName: String?, val nearby: Boolean = false, startingAt: Long = 0L,
+) {
     // Sample counters for the notification instead of dispatching an event for every chunk.
-    private val bytes = AtomicLong()
+    private val bytes = AtomicLong(startingAt)
     val bytesTransferred: Long get() = bytes.get()
     @Volatile var totalBytes: Long? = total
 
@@ -24,9 +26,11 @@ internal class TransferProgress {
         direction: TransferDirection,
         total: Long?,
         displayName: String? = null,
+        nearby: Boolean = false,
+        startingAt: Long = 0L,
         block: suspend (ActiveTransfer) -> T,
     ): T {
-        val transfer = ActiveTransfer(direction, total, displayName)
+        val transfer = ActiveTransfer(direction, total, displayName, nearby, startingAt)
         _active.update { it + transfer }
         try {
             return block(transfer)

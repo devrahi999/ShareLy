@@ -119,13 +119,46 @@ class ShareRepositoriesTest {
     }
 
     @Test
+    fun privacyChoicesStayWithTheirDraftAndUnsupportedFilesCannotBePublishedPrivately() {
+        val (photo, text) = listOf(
+            StagedFile("content://phone/1", "photo.jpg", 2, "image/jpeg"),
+            StagedFile("content://phone/2", "notes.txt", 2, "text/plain"),
+        )
+        val queues = FileQueueRepository()
+        val local = queues.localQueue
+        val online = queues.onlineQueue
+        assertTrue(local.stage(listOf(photo)))
+        assertTrue(online.stage(listOf(text)))
+        assertTrue(local.publish(listOf(photo.id)))
+        online.toggleViewOnce()
+        assertTrue(online.state.value.viewOnce)
+        assertEquals(listOf(photo), local.state.value.publishedFiles)
+        assertFalse(local.state.value.draftViewOnce)
+
+        online.toggleViewOnce()
+        local.toggleViewOnce()
+        assertTrue(local.stage(listOf(text)))
+        assertFalse(local.publish(listOf(photo.id, text.id), expectedViewOnce = true))
+        assertTrue(local.state.value.publishedFiles.isEmpty())
+        local.remove(text.id)
+        assertTrue(local.publish(listOf(photo.id), expectedViewOnce = true))
+        val protected = local.state.value.publishedFiles.single()
+        local.toggleViewOnce() // The draft can become ordinary without exposing an existing protected share.
+        assertEquals(protected, local.state.value.publishedFiles.single())
+        assertTrue(local.state.value.hasProtectedPublication)
+        assertFalse(local.state.value.isPublicationCurrent)
+        assertFalse(online.state.value.viewOnce)
+        assertEquals(listOf(text), online.currentFiles)
+    }
+
+    @Test
     fun onlineQueueDeduplicatesAndHasItsOwnCapacity() {
         val queues = FileQueueRepository()
         val files = (1..101).map { StagedFile("content://phone/$it", "file-$it", 1, "text/plain") }
         assertTrue(queues.localQueue.stage(files.take(100)))
         assertTrue(queues.onlineQueue.stage(files.take(1)))
         assertFalse(queues.onlineQueue.stage(files.drop(1).plus(files.first().copy(id = "duplicate"))))
-        assertEquals(files.take(100), queues.onlineQueue.files.value)
+        assertEquals(files.take(100), queues.onlineQueue.currentFiles)
         queues.onlineQueue.remove(files.first().id)
         assertTrue(queues.onlineQueue.stage(files.takeLast(1)))
         assertEquals(files.take(100), queues.localQueue.currentFiles)

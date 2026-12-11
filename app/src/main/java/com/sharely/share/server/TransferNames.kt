@@ -24,9 +24,11 @@ internal fun safeFileName(raw: String, fallback: String = "file"): String {
     return stem.takeUtf8Bytes(maxStemBytes).trimEnd { it.isWhitespace() || it == '.' } + extension
 }
 
-internal fun numberedFileName(name: String, number: Int): String {
+internal fun numberedFileName(name: String, number: Int): String = fileNameWithSuffix(name, number.toString())
+
+internal fun fileNameWithSuffix(name: String, suffix: String): String {
     val (stem, extension) = splitFileName(name)
-    return "$stem ($number)$extension"
+    return "$stem ($suffix)$extension"
 }
 
 internal fun installedApkFileName(label: String, version: String, isSplit: Boolean): String {
@@ -66,7 +68,7 @@ private fun String.takeUtf8Bytes(limit: Int): String {
 internal fun normalizedMimeType(raw: String?): String = raw?.substringBefore(';')?.trim()
     ?.takeIf { it.length <= 120 && mimePattern.matches(it) }?.lowercase(Locale.ROOT) ?: BINARY_MIME_TYPE
 
-internal fun attachmentDisposition(rawName: String): String {
+internal fun attachmentDisposition(rawName: String, inline: Boolean = false): String {
     val name = safeFileName(rawName)
     // Older Safari uses the quoted ASCII fallback. Never put percent escapes in that field.
     val fallback = Normalizer.normalize(name, Normalizer.Form.NFKD)
@@ -83,5 +85,6 @@ internal fun attachmentDisposition(rawName: String): String {
             }
         }
     }
-    return "attachment; filename=\"$fallback\"; filename*=UTF-8''$encoded"
+    val disposition = if (inline) "inline" else "attachment"
+    return "$disposition; filename=\"$fallback\"; filename*=UTF-8''$encoded"
 }

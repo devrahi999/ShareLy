@@ -11,7 +11,7 @@ private val releaseInterpolator = OvershootInterpolator(1.2f)
 
 /** Adds a visual touch response without consuming clicks or scroll gestures. */
 @SuppressLint("ClickableViewAccessibility") // The listener returns false; the View dispatches clicks normally.
-fun View.applyBouncyTap() {
+fun View.applyBouncyTap(onGesture: ((MotionEvent) -> Boolean)? = null) {
     setOnTouchListener { view, event ->
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> if (view.isEnabled && motionEnabled()) {
@@ -31,6 +31,6 @@ fun View.applyBouncyTap() {
                 }
             }
         }
-        false
+        onGesture?.invoke(event) ?: false
     }
 }

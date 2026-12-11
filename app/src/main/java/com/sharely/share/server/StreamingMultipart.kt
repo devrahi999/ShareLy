@@ -9,9 +9,10 @@ import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readUTF8Line
 import io.ktor.utils.io.readUntil
 import io.ktor.utils.io.skipIfFound
+import io.ktor.utils.io.writeFully
 import java.io.IOException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.io.bytestring.ByteString
 
 internal class UploadRejected(val status: HttpStatusCode) : IOException("Upload rejected: ${status.value}")
@@ -29,31 +30,44 @@ internal suspend fun ByteReadChannel.forEachFilePart(boundary: String?, handle: 
 
     while (true) {
         val headers = readFraming { readPartHeaders() }
-        coroutineScope {
+        val lastPart = coroutineScope {
             val bytes = ByteChannel(autoFlush = true)
             val file = readFraming { PartData.FileItem({ bytes }, { bytes.cancel(null) }, headers) }
             if (file.originalFileName.isNullOrBlank()) invalidMultipart()
-            val reader = launch {
+            val reader = async {
                 // A framing failure cancels the part writer and propagates out of this scope.
-                readFraming { readUntil(next, bytes) }
+                val last = readFraming { copyPartBody(next, bytes) }
                 bytes.flushAndClose()
+                last
             }
             try {
                 handle(file)
-                reader.join()
+                reader.await()
             } finally {
                 file.dispose()
                 reader.cancel()
             }
         }
-        if (readFraming { skipIfFound(finalSuffix) }) {
-            readFraming {
-                skipIfFound(crlf) // Some FormData encoders omit this last CRLF.
-                if (awaitContent() || closedCause != null) invalidMultipart()
-            }
-            return
+        if (lastPart) return
+    }
+}
+
+/** Returns true at the closing delimiter; boundary-like bytes with a different suffix are payload. */
+private suspend fun ByteReadChannel.copyPartBody(delimiter: ByteString, output: ByteChannel): Boolean {
+    while (true) {
+        readUntil(delimiter, output)
+        if (skipIfFound(crlf)) return false
+
+        val closing = skipIfFound(finalSuffix)
+        if (closing) {
+            val hasNewline = skipIfFound(crlf) // Some FormData encoders omit the final CRLF.
+            val hasMore = awaitContent()
+            if (closedCause != null || (hasNewline && hasMore)) invalidMultipart()
+            if (!hasMore) return true
         }
-        if (!readFraming { skipIfFound(crlf) }) invalidMultipart()
+
+        output.writeFully(delimiter.toByteArray())
+        if (closing) output.writeFully(finalSuffix.toByteArray())
     }
 }
 

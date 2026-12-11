@@ -1,18 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Widget.ShareLy.Row" android:layout_marginBottom="8dp" android:background="@drawable/bg_app_picker_row"
-    android:defaultFocusHighlightEnabled="false" android:focusable="true" android:minHeight="64dp" android:padding="12dp">
-    <androidx.appcompat.widget.AppCompatTextView android:id="@+id/fileBadge" style="@style/Widget.ShareLy.FileBadge" />
-
-    <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1"
-        android:layout_marginStart="12dp" android:layout_marginEnd="8dp" android:importantForAccessibility="noHideDescendants">
-        <TextView android:id="@+id/fileName" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2"
-            android:ellipsize="end" android:textDirection="firstStrong" android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
-        <TextView android:id="@+id/fileMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+    style="@style/Widget.ShareLy.Row" android:layout_marginBottom="8dp" android:background="@drawable/bg_card_solid"
+    android:minHeight="64dp" android:paddingStart="10dp" android:paddingEnd="4dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+    <LinearLayout android:id="@+id/fileDetails" style="@style/Widget.ShareLy.Row" android:layout_width="0dp" android:layout_weight="1"
+        android:minHeight="48dp" android:layout_marginEnd="4dp">
+        <FrameLayout android:layout_width="44dp" android:layout_height="44dp" android:importantForAccessibility="noHideDescendants">
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/fileBadge" style="@style/Widget.ShareLy.FileBadge"
+                android:layout_width="match_parent" android:layout_height="match_parent" />
+            <ImageView android:id="@+id/fileThumbnail" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:background="@drawable/bg_tag_green" android:importantForAccessibility="no"
+                android:scaleType="centerCrop" android:visibility="gone" />
+        </FrameLayout>
+        <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_marginStart="10dp" android:importantForAccessibility="noHideDescendants">
+            <TextView android:id="@+id/fileName" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:maxLines="1" android:singleLine="true" android:textDirection="firstStrong"
+                android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+            <TextView android:id="@+id/fileFolder" style="@style/Widget.ShareLy.FolderPath" />
+            <TextView android:id="@+id/fileMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+            <TextView android:id="@+id/duplicateLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:text="@string/duplicate_waiting" android:textColor="@color/color_amber_text"
+                android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 
-    <ImageView android:id="@+id/fileCheck" android:layout_width="24dp" android:layout_height="24dp"
-        android:importantForAccessibility="no" android:scaleType="center" app:tint="@color/color_on_primary" />
+    <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/previewButton" style="@style/Widget.ShareLy.IconButton"
+        android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+        android:visibility="gone" app:srcCompat="@drawable/ic_preview_eye" />
+
+    <FrameLayout android:id="@+id/fileCheckTarget" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+        android:focusable="true">
+        <ImageView android:id="@+id/fileCheck" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+            android:importantForAccessibility="no" android:scaleType="center" app:tint="@color/color_on_primary" />
+    </FrameLayout>
 </LinearLayout>

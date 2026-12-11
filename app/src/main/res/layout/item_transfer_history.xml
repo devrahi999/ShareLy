@@ -15,12 +15,14 @@
         android:layout_marginEnd="8dp" android:layout_weight="1">
 
         <TextView android:id="@+id/fileName" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:ellipsize="end" android:maxLines="2" android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+            android:ellipsize="end" android:maxLines="1" android:singleLine="true" android:textDirection="firstStrong"
+            android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
 
         <TextView android:id="@+id/fileMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
         <TextView android:id="@+id/browserDevice" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" android:visibility="gone" />
+            android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:singleLine="true"
+            android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" android:visibility="gone" />
     </LinearLayout>
 
     <androidx.appcompat.widget.AppCompatImageButton

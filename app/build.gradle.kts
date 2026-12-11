@@ -58,8 +58,8 @@ android {
         applicationId = "com.sharely.share"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 1
+        versionName = "1.0.0"
         // TURN credentials supplied here are distributed with the app. Use scoped relay credentials.
         for (key in listOf("TURN_DOMAIN", "TURN_USERNAME", "TURN_CREDENTIAL")) {
             buildConfigField("String", key, localProperties.getProperty(key, "").javaStringLiteral())
@@ -139,6 +139,8 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.recyclerview)
     implementation(libs.material)

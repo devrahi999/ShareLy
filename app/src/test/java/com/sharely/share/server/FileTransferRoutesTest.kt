@@ -1,6 +1,8 @@
 package com.sharely.share.server
 
+import com.sharely.share.data.IncomingFileSaver
 import com.sharely.share.data.IncomingReceipt
+import com.sharely.share.data.IncomingSaveOptions
 import com.sharely.share.data.db.TransferDao
 import com.sharely.share.data.db.TransferEntity
 import com.sharely.share.data.repository.ApkSource
@@ -25,6 +27,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CompletableDeferred
@@ -34,6 +37,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
@@ -398,12 +402,12 @@ class FileTransferRoutesTest {
 
                 storage.receiveUploads = true
                 storage.failPublishing = "café.apk"
-                assertEquals(IncomingSaveResult(0, 1), repository.save(setOf(apk.id), storage, history))
+                assertEquals(IncomingSaveResult(0, 1), repository.save(setOf(apk.id), IncomingFileSaver(storage), history))
                 assertTrue(apk.tempFile.exists()) // An unsuccessful write is still pending, not a completed transfer.
                 assertTrue(storage.uploads.single().discarded)
                 assertTrue(history.entries.value.isEmpty())
                 storage.failPublishing = null
-                assertEquals(IncomingSaveResult(1, 0), repository.save(setOf(apk.id), storage, history))
+                assertEquals(IncomingSaveResult(1, 0), repository.save(setOf(apk.id), IncomingFileSaver(storage), history))
                 assertFalse(apk.tempFile.exists())
                 assertArrayEquals(data, storage.uploads.last().data.toByteArray())
                 assertEquals("Windows Edge", history.entries.value.single().browserDevice)
@@ -432,6 +436,155 @@ class FileTransferRoutesTest {
         }
         assertTrue(directory.listFiles().orEmpty().isEmpty())
         assertTrue(repository.files.value.isEmpty())
+    }
+
+    @Test
+    fun backToBackBrowserBatchesKeepDuplicateNamesAndAllFileBytes() = runBlocking {
+        val cache = temporary.newFolder("repeated-uploads")
+        val repository = PendingIncomingRepository(cache)
+        val session = repository.beginSession()
+        val storage = MemoryTransferStorage()
+        val history = RecordingHistory()
+        val name = "café-${"long filename ".repeat(12).trimEnd()}.txt"
+        val first = ByteArray(TRANSFER_BUFFER_SIZE + 19) { (it * 11).toByte() } +
+            "\r\n--${BOUNDARY}suffix\r\n--$BOUNDARY--still part of the file".encodeToByteArray()
+        val second = "a different file with the same name".encodeToByteArray()
+        val last = ByteArray(TRANSFER_BUFFER_SIZE * 2 + 1) { (it * 37).toByte() }
+        try {
+            withServer(LocalFileQueue(), storage, history = history, incoming = session, autoSave = { false }) { url ->
+                val firstReply = request(url, "/api/upload", multipart(name to first, "empty.bin" to byteArrayOf(), name to second), MULTIPART)
+                assertEquals(201, firstReply.statusCode())
+                assertEquals("3", firstReply.field("count"))
+                assertEquals("true", firstReply.field("pendingReview"))
+                val nextForm = multipart(name to last).let { it.copyOf(it.size - 2) } // Omit the optional final CRLF.
+                val nextReply = request(url, "/api/upload", nextForm, MULTIPART)
+                assertEquals(201, nextReply.statusCode())
+                assertEquals("1", nextReply.field("count"))
+                assertEquals("true", nextReply.field("pendingReview"))
+
+                val files = repository.files.value
+                val expected = listOf(first, byteArrayOf(), second, last)
+                assertEquals(listOf(name, "empty.bin", name, name), files.map { it.fileName })
+                assertEquals(expected.map { it.size.toLong() }, files.map { it.fileSize })
+                assertEquals(files.size, files.map { it.id }.toSet().size)
+                assertEquals(files.size, files.map { it.tempFile }.toSet().size)
+                files.zip(expected).forEach { (file, bytes) ->
+                    assertEquals(cache.resolve("incoming_pending"), file.tempFile.parentFile)
+                    assertArrayEquals(bytes, file.tempFile.readBytes())
+                }
+                assertTrue(storage.uploads.isEmpty())
+                assertTrue(history.entries.value.isEmpty())
+            }
+        } finally {
+            session.close()
+        }
+    }
+
+    @Test
+    fun autoSavePublishesAllDuplicateNamesFromSuccessiveBrowserBatches() = runBlocking {
+        val history = RecordingHistory()
+        val receipts = CopyOnWriteArrayList<IncomingReceipt>()
+        val publishedCount = AtomicInteger()
+        val storage = MemoryTransferStorage { name ->
+            val index = publishedCount.getAndIncrement()
+            if (index == 0) name else numberedFileName(name, index)
+        }
+        val name = "report.txt"
+        val contents = listOf("first", "second", "third").map { it.encodeToByteArray() }
+        withServer(LocalFileQueue(), storage, history = history, onIncoming = { receipts.add(it) }) { url ->
+            for (batch in listOf(contents.take(2), contents.takeLast(1))) {
+                val form = multipart(*batch.map { name to it }.toTypedArray())
+                val reply = request(url, "/api/upload", form, MULTIPART, userAgent = WINDOWS_EDGE)
+                assertEquals(201, reply.statusCode())
+                assertEquals(batch.size.toString(), reply.field("count"))
+                assertFalse(reply.text().contains("pendingReview"))
+            }
+
+            assertEquals(List(3) { name }, storage.uploads.map { it.name })
+            storage.uploads.zip(contents).forEach { (upload, bytes) ->
+                assertTrue(upload.published && !upload.discarded)
+                assertArrayEquals(bytes, upload.data.toByteArray())
+            }
+            val completed = history.entries.value
+            assertEquals(listOf(name, numberedFileName(name, 1), numberedFileName(name, 2)), completed.map { it.fileName })
+            assertEquals(contents.map { it.size.toLong() }, completed.map { it.fileSize })
+            assertEquals(3, completed.map { it.uriString }.toSet().size)
+            assertEquals(listOf(2, 1), receipts.map { it.fileCount })
+            assertEquals(listOf(completed.first(), completed.last()), receipts.map { it.firstSavedFile })
+            assertTrue(receipts.all { !it.needsReview && it.senderDevice == "Windows Edge" })
+        }
+    }
+
+    @Test
+    fun portalListsFolderPathsAndTheStreamedZipKeepsTheTree() = runBlocking {
+        val first = StagedFile("content://local/one", "Album", 1, BINARY_MIME_TYPE)
+        val second = StagedFile("content://local/two", "notes.txt", 1, "text/plain", relativePath = "Album/物理")
+        val third = second.copy(id = "third", relativePath = "../Album/物理/..")
+        val fourth = second.copy(id = "fourth", relativePath = "Album/Other")
+        val files = listOf(first, second, third, fourth)
+        val storage = MemoryTransferStorage().apply {
+            files.forEachIndexed { index, file -> contents[file.id] = byteArrayOf(index.toByte()) }
+        }
+        withServer(publishedQueue(*files.toTypedArray()), storage) { url ->
+            val metadata = Json.parseToJsonElement(request(url, "/api/files").text()).jsonArray.map { it.jsonObject }
+            assertEquals(listOf(null, "Album/物理", "Album/物理", "Album/Other"), metadata.map { it["relativePath"]?.jsonPrimitive?.content })
+            assertFalse(metadata.any { "uri" in it || "source" in it })
+            assertArchive(
+                request(url, ZIP_PATH).body(), "Album (2)" to byteArrayOf(0), "Album/物理/notes.txt" to byteArrayOf(1),
+                "Album/物理/notes (2).txt" to byteArrayOf(2), "Album/Other/notes.txt" to byteArrayOf(3),
+            )
+            assertArrayEquals(byteArrayOf(2), request(url, "$DOWNLOAD_PATH/${third.id}").body())
+        }
+    }
+
+    @Test
+    fun browserAutoSaveSortsAndReportsOnlyExactDuplicatesForReview() = runBlocking {
+        val storage = MemoryTransferStorage(detectDuplicates = true)
+        val history = RecordingHistory()
+        val receipts = CopyOnWriteArrayList<IncomingReceipt>()
+        val inbox = PendingIncomingRepository(temporary.newFolder())
+        val review = inbox.beginSession()
+        val shield = AtomicBoolean(true)
+        try {
+            withServer(LocalFileQueue(), storage, history = history, incoming = review, onIncoming = receipts::add,
+                incomingSaveOptions = { IncomingSaveOptions(autoSort = true, duplicateShield = shield.get()) },
+            ) { url ->
+                fun send(vararg files: Pair<String, ByteArray>) = request(url, "/api/upload", multipart(*files), MULTIPART)
+                assertEquals(201, send("café.jpg" to byteArrayOf(1, 2), "archives.tar" to byteArrayOf()).statusCode())
+                assertEquals(listOf("Photos", "Archives"), storage.uploads.map { it.relativePath })
+
+                val reply = send("café.jpg" to byteArrayOf(3, 4), "café.jpg" to byteArrayOf(5), "note.txt" to byteArrayOf(6, 7, 8))
+                assertEquals(201, reply.statusCode())
+                assertEquals("3", reply.field("count"))
+                assertEquals("1", reply.field("pendingCount"))
+                assertEquals("true", reply.field("pendingReview"))
+                val pending = inbox.files.value.single()
+                assertEquals("Photos", pending.conflict?.target?.relativePath)
+                assertTrue(pending.conflict?.autoSave == true)
+                assertArrayEquals(byteArrayOf(3, 4), pending.tempFile.readBytes())
+                assertTrue(storage.uploads[2].discarded)
+                assertEquals(listOf("café.jpg", "archives.tar", "café (1).jpg", "note.txt"), history.entries.value.map { it.fileName })
+                assertEquals(2, receipts.last().fileCount)
+                assertEquals(4L, receipts.last().totalBytes)
+
+                storage.failPublishing = "fail.txt"
+                val failed = send("café.jpg" to byteArrayOf(9, 10), "new.txt" to byteArrayOf(11), "fail.txt" to byteArrayOf())
+                assertEquals(507, failed.statusCode())
+                assertEquals(listOf(pending), inbox.files.value)
+                assertEquals(listOf(pending.tempFile), pending.tempFile.parentFile?.listFiles().orEmpty().toList())
+                assertTrue(storage.uploads.takeLast(3).all { it.discarded && !it.published })
+                assertEquals(4, history.entries.value.size)
+
+                shield.set(false)
+                val allowed = send("café.jpg" to byteArrayOf(12, 13))
+                assertEquals(201, allowed.statusCode())
+                assertFalse(allowed.text().contains("pendingReview"))
+                assertEquals("café (2).jpg", history.entries.value.last().fileName)
+                assertEquals(listOf(pending), inbox.files.value)
+            }
+        } finally {
+            review.close()
+        }
     }
 
     @Test
@@ -522,7 +675,7 @@ class FileTransferRoutesTest {
         val published = AtomicBoolean()
         val history = RecordingHistory()
         val storage = object : TransferStorage by MemoryTransferStorage() {
-            override fun prepareUpload(name: String, mimeType: String) = object : PendingUpload {
+            override fun prepareUpload(name: String, mimeType: String, relativePath: String?) = object : PendingUpload {
                 override fun openOutputStream() = object : OutputStream() {
                     override fun write(value: Int) = error("Expected a byte chunk")
                     override fun write(bytes: ByteArray, offset: Int, length: Int) {
@@ -530,7 +683,8 @@ class FileTransferRoutesTest {
                     }
                 }
 
-                override fun publish(): SavedUpload {
+                override fun openInputStream() = error("Unexpected read")
+                override fun publish(replacing: ExistingDownload?): SavedUpload {
                     published.set(true)
                     return SavedUpload(name, "memory://uploads/$name")
                 }
@@ -599,6 +753,7 @@ class FileTransferRoutesTest {
         incoming: PendingIncomingRepository.Session? = null,
         autoSave: () -> Boolean = { true },
         onIncoming: (IncomingReceipt) -> Unit = {},
+        incomingSaveOptions: () -> IncomingSaveOptions = { IncomingSaveOptions() },
         block: suspend (String) -> Unit,
     ) {
         val assetsDir = listOf(File("src/main/assets/web"), File("app/src/main/assets/web")).first(File::isDirectory)
@@ -606,6 +761,7 @@ class FileTransferRoutesTest {
         val server = KtorFileServer(
             "127.0.0.1", 0, assets, queue, ClipboardRepository(), pairing, storage, transfers, history, browsers,
             incoming = incoming, autoSaveIncoming = autoSave, onIncoming = onIncoming,
+            incomingSaveOptions = incomingSaveOptions,
         )
         try {
             block("http://127.0.0.1:${server.start()}")

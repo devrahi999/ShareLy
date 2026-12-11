@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_tile_active">Sharing Active</string>
+    <string name="quick_tile_inactive">Tap to start</string>
+    <string name="shortcut_send_local_label">Send Local</string>
+    <string name="idle_auto_off_title">Auto-Stop When Idle</string>
+    <string name="idle_auto_off_hint">Automatically turns off local sharing if no files are being sent or received to save battery.</string>
+    <string name="idle_auto_off_ten">10 min</string>
+    <string name="idle_auto_off_fifteen">15 min</string>
+    <string name="idle_auto_off_thirty">30 min</string>
+    <string name="idle_auto_off_never">Never</string>
+    <string name="idle_auto_off_notification">Local sharing turned off after %1$d min of inactivity</string>
+</resources>

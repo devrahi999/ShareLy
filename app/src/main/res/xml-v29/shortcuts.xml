@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- ShareShortcutsHelper publishes the two Send actions for the launcher and Share Sheet. -->
+    <shortcut
+        android:shortcutId="shortcut_scan_qr"
+        android:enabled="true"
+        android:icon="@drawable/ic_share_shortcut_scan"
+        android:shortcutShortLabel="@string/scan_qr">
+        <intent
+            android:action="com.sharely.share.action.SCAN_QR"
+            android:targetPackage="com.sharely.share"
+            android:targetClass="com.sharely.share.ui.main.MainActivity" />
+    </shortcut>
+    <share-target android:targetClass="com.sharely.share.ui.main.MainActivity">
+        <data android:mimeType="image/*" />
+        <data android:mimeType="video/*" />
+        <data android:mimeType="audio/*" />
+        <data android:mimeType="application/pdf" />
+        <data android:mimeType="application/*" />
+        <data android:mimeType="text/plain" />
+        <data android:mimeType="*/*" />
+        <category android:name="com.sharely.share.category.SHARE_TARGET" />
+    </share-target>
+</shortcuts>

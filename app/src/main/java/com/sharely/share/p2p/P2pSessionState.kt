@@ -2,6 +2,7 @@ package com.sharely.share.p2p
 
 import androidx.annotation.StringRes
 import com.sharely.share.R
+import com.sharely.share.data.ShareMode
 import com.sharely.share.data.repository.StagedFile
 import java.io.IOException
 
@@ -9,10 +10,10 @@ internal enum class P2pRole { SENDER, RECEIVER }
 
 internal enum class P2pPhase {
     IDLE, PREPARING, WAITING_FOR_RECEIVER, WAITING_FOR_APPROVAL, REVIEW_REQUEST, CONNECTING,
-    TRANSFERRING, COMPLETE, REJECTED, CANCELLED, FAILED;
+    TRANSFERRING, RECONNECTING, COMPLETE, REJECTED, CANCELLED, FAILED;
 
     val isRunning get() = when (this) {
-        PREPARING, WAITING_FOR_RECEIVER, WAITING_FOR_APPROVAL, REVIEW_REQUEST, CONNECTING, TRANSFERRING -> true
+        PREPARING, WAITING_FOR_RECEIVER, WAITING_FOR_APPROVAL, REVIEW_REQUEST, CONNECTING, TRANSFERRING, RECONNECTING -> true
         IDLE, COMPLETE, REJECTED, CANCELLED, FAILED -> false
     }
 }
@@ -54,6 +55,7 @@ internal data class P2pSessionState(
     val completedDevices: Int = 0,
     val isClosing: Boolean = false,
     internal val runId: Long = 0,
+    val outgoingMode: ShareMode = ShareMode.FILES,
 ) {
     val lockedFiles get() = outgoingFiles.takeIf { role == P2pRole.SENDER && phase.isRunning }
     val visibleSendCode get() = pairingCode.takeIf { lockedFiles != null && !isClosing }
@@ -76,6 +78,7 @@ internal enum class P2pFailure(@get:StringRes val messageRes: Int) {
     FILE_CHANGED(R.string.online_error_file_changed),
     BATCH_TOO_LARGE(R.string.online_error_batch_too_large),
     FILE_NOT_VERIFIED(R.string.online_error_file_not_verified),
+    PRIVATE_UNAVAILABLE(R.string.private_online_unavailable),
     REVIEW_PENDING(R.string.online_error_review_pending),
     STORAGE_PERMISSION(R.string.online_error_storage_permission),
     STORAGE_UNAVAILABLE(R.string.online_error_storage_unavailable),

@@ -21,11 +21,19 @@ internal object ZipStreamer {
 
     suspend fun write(output: OutputStream, files: List<StagedFile>, storage: TransferStorage, onBytes: (Int) -> Unit): List<Long> =
         archive(output) { zip ->
+            val directories = files.map { safeRelativeDirectory(it.relativePath) }
             val usedNames = HashSet<String>()
+            // Reserve all directories before naming leaves, even if a flat file comes first.
+            for (directory in directories) {
+                var path = directory.orEmpty()
+                while (path.isNotEmpty() && usedNames.add(path.lowercase(Locale.ROOT))) {
+                    path = path.substringBeforeLast('/', "")
+                }
+            }
             val buffer = ByteArray(TRANSFER_BUFFER_SIZE)
-            files.map { file ->
+            files.mapIndexed { index, file ->
                 currentCoroutineContext().ensureActive()
-                zip.putNextEntry(ZipEntry(uniqueEntryName(safeFileName(file.name), usedNames)))
+                zip.putNextEntry(ZipEntry(uniqueEntryName(safeFileName(file.name), usedNames, directories[index])))
                 val source = file.source as? ApkSource
                 val bytes = if (source != null && source.splitApks.isNotEmpty()) {
                     // Keep each app installable as its own .apks inside Download All.
@@ -45,7 +53,8 @@ internal object ZipStreamer {
             currentCoroutineContext().ensureActive()
             val name = if (index == 0) "base.apk" else safeFileName(apk.name).takeIf { it.endsWith(".apk", true) } ?: "split_$index.apk"
             apk.inputStream().use { input ->
-                zip.putNextEntry(ZipEntry(uniqueEntryName(name, usedNames)))
+                // Rebuilding the same split bundle on retry must give it the same hash.
+                zip.putNextEntry(ZipEntry(uniqueEntryName(name, usedNames)).apply { time = 946_684_800_000L })
                 bytes += streamBytes(input, zip, buffer, onBytes = onBytes)
                 zip.closeEntry()
             }
@@ -53,10 +62,11 @@ internal object ZipStreamer {
         bytes
     }
 
-    private fun uniqueEntryName(name: String, usedNames: MutableSet<String>): String {
-        var entry = name
+    private fun uniqueEntryName(name: String, usedNames: MutableSet<String>, directory: String? = null): String {
+        val prefix = directory?.let { "$it/" }.orEmpty()
+        var entry = "$prefix$name"
         var number = 2
-        while (!usedNames.add(entry.lowercase(Locale.ROOT))) entry = numberedFileName(name, number++)
+        while (!usedNames.add(entry.lowercase(Locale.ROOT))) entry = prefix + numberedFileName(name, number++)
         return entry
     }
 

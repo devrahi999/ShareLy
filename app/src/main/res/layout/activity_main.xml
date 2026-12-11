@@ -57,15 +57,27 @@
             app:fontFamily="@font/jetbrains_mono_medium" />
     </LinearLayout>
 
+    <include
+        android:id="@+id/liveIncoming"
+        layout="@layout/live_incoming_banner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/page_margin"
+        android:layout_marginEnd="@dimen/page_margin"
+        android:layout_marginTop="8dp"
+        app:layout_constraintEnd_toEndOf="@id/header"
+        app:layout_constraintStart_toStartOf="@id/header"
+        app:layout_constraintTop_toBottomOf="@id/header" />
+
     <ViewFlipper
         android:id="@+id/tabs"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginBottom="12dp"
-        app:layout_constraintBottom_toTopOf="@+id/bottomNav"
+        app:layout_constraintBottom_toTopOf="@+id/bottomControls"
         app:layout_constraintEnd_toEndOf="@id/header"
         app:layout_constraintStart_toStartOf="@id/header"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintTop_toBottomOf="@id/liveIncoming"
         app:layout_goneMarginBottom="0dp">
         <include android:id="@+id/shareTab" layout="@layout/tab_share" />
         <include android:id="@+id/sendTab" layout="@layout/tab_send" />
@@ -75,29 +87,30 @@
         <include android:id="@+id/clipboardTab" layout="@layout/tab_clipboard" />
     </ViewFlipper>
 
-    <com.sharely.share.ui.view.CustomBottomNavView
-        android:id="@id/bottomNav"
+    <LinearLayout
+        android:id="@id/bottomControls"
+        style="@style/Widget.ShareLy.Column"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/page_margin"
         android:layout_marginEnd="@dimen/page_margin"
         android:layout_marginBottom="@dimen/dock_margin"
-        android:background="@drawable/bg_nav_dock"
-        android:minHeight="@dimen/bottom_nav_height"
-        android:padding="4dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@id/header"
-        app:layout_constraintStart_toStartOf="@id/header" />
+        app:layout_constraintStart_toStartOf="@id/header">
 
-    <include
-        android:id="@+id/liveIncoming"
-        layout="@layout/live_incoming_banner"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/page_margin"
-        android:layout_marginEnd="@dimen/page_margin"
-        android:layout_marginTop="4dp"
-        app:layout_constraintEnd_toEndOf="@id/header"
-        app:layout_constraintStart_toStartOf="@id/header"
-        app:layout_constraintTop_toBottomOf="@id/header" />
+        <include
+            android:id="@+id/incomingReview"
+            layout="@layout/pill_incoming_review"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp" />
+
+        <com.sharely.share.ui.view.CustomBottomNavView
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_nav_dock"
+            android:minHeight="@dimen/bottom_nav_height"
+            android:padding="4dp" />
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

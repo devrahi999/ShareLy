@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never">
+
+    <LinearLayout style="@style/Widget.ShareLy.Column" android:padding="20dp">
+        <LinearLayout style="@style/Widget.ShareLy.Row">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:accessibilityHeading="true" android:text="@string/external_share_title"
+                android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
+            <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/closeChooser" style="@style/Widget.ShareLy.IconButton"
+                android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+                android:contentDescription="@string/close_popup" app:srcCompat="@drawable/ic_close" />
+        </LinearLayout>
+        <TextView android:id="@+id/shareSummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.ShareLy.Code" />
+        <TextView android:id="@+id/incompleteNotice" style="@style/Widget.ShareLy.LegalBody"
+            android:text="@string/external_share_incomplete" android:textColor="@color/color_amber_text" android:visibility="gone" />
+
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/chooseLocal" style="@style/Widget.ShareLy.Button"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:drawableStart="@drawable/ic_send_files" android:drawableTint="@color/button_primary_text"
+            android:text="@string/external_share_local" />
+        <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/external_share_local_hint" />
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/chooseOnline" style="@style/Widget.ShareLy.Button.Secondary"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:drawableStart="@drawable/ic_online_p2p" android:drawableTint="@color/button_secondary_text"
+            android:text="@string/external_share_online" />
+        <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/external_share_online_hint" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

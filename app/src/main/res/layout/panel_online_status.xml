@@ -26,12 +26,13 @@
         <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1"
             android:layout_marginStart="12dp">
             <TextView android:id="@+id/progressPeer" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:ellipsize="end" android:maxLines="1" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall"
+                android:ellipsize="end" android:maxLines="1" android:singleLine="true" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall"
                 android:textColor="@color/color_telemetry" android:visibility="gone" />
             <TextView android:id="@+id/fileIndex" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />
             <TextView android:id="@+id/currentFile" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="2"
+                android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="1" android:singleLine="true"
+                android:textDirection="firstStrong"
                 android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
             <TextView android:id="@+id/progressBytes" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" />

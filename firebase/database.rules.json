@@ -48,6 +48,7 @@
             ".write": "auth != null && $otp.matches(/^[1-9][0-9]{5}$/) && $peerId.matches(/^[A-Za-z0-9_-]{1,128}:[0-9a-f-]{36}$/) && ((!newData.exists() && ($peerId.beginsWith(auth.uid + ':') || data.parent().parent().child('senderId').val() == auth.uid)) || (!data.exists() && $peerId.beginsWith(auth.uid + ':') && data.parent().parent().child('senderId').val() != auth.uid && data.parent().parent().child('roomStatus').val() == 'OPEN' && (data.parent().parent().child('expiresAt').val() == 0 || data.parent().parent().child('expiresAt').val() > now) && newData.child('status').val() == 'REQUESTED'))",
             ".validate": "newData.getPriority() == null && newData.hasChildren(['roomId', 'receiverDeviceName', 'status']) && newData.child('roomId').val() == newData.parent().parent().child('roomId').val() && ((newData.child('status').val() == 'APPROVED' || newData.child('status').val() == 'CONNECTED') || (!newData.hasChild('offerSdp') && !newData.hasChild('answerSdp') && !newData.hasChild('senderCandidates') && !newData.hasChild('receiverCandidates'))) && (!newData.hasChild('answerSdp') || newData.hasChild('offerSdp'))",
             "roomId": { ".validate": "newData.isString()" },
+            "resumeProtocol": { ".validate": "newData.val() == 1" },
             "receiverDeviceName": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
             },
@@ -89,6 +90,53 @@
           }
         },
         "$other": { ".validate": false }
+      }
+    },
+    "p2p_reconnect": {
+      "$sender": {
+        "$receiver": {
+          "$ticket": {
+            "$attempt": {
+              ".read": "auth != null && (auth.uid == $sender || auth.uid == $receiver) && $sender != $receiver && $ticket.matches(/^[0-9a-f-]{36}$/) && $attempt.matches(/^r[12]$/) && (!data.exists() || data.child('expiresAt').val() > now)",
+              ".write": "auth != null && (auth.uid == $sender || auth.uid == $receiver) && $sender != $receiver && $ticket.matches(/^[0-9a-f-]{36}$/) && $attempt.matches(/^r[12]$/) && (!newData.exists() || (auth.uid == $sender && !data.exists()))",
+              ".validate": "newData.getPriority() == null && newData.hasChildren(['roomId', 'status', 'expiresAt']) && newData.child('status').val() == 'APPROVED' && (data.exists() || (!newData.hasChild('offerSdp') && !newData.hasChild('answerSdp') && !newData.hasChild('senderCandidates') && !newData.hasChild('receiverCandidates')))",
+              "roomId": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f-]{36}$/)" },
+              "status": { ".validate": "newData.val() == 'APPROVED'" },
+              "expiresAt": { ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 180000" },
+              "offerSdp": {
+                ".write": "auth != null && auth.uid == $sender && $sender != $receiver && data.parent().child('expiresAt').val() > now && !data.exists() && newData.exists()",
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16384"
+              },
+              "answerSdp": {
+                ".write": "auth != null && auth.uid == $receiver && $sender != $receiver && data.parent().child('expiresAt').val() > now && data.parent().hasChild('offerSdp') && !data.exists() && newData.exists()",
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16384"
+              },
+              "senderCandidates": {
+                "$entry": {
+                  ".write": "auth != null && auth.uid == $sender && $sender != $receiver && $entry.matches(/^c(0|[1-9][0-9]?)$/) && data.parent().parent().child('expiresAt').val() > now && !data.exists() && newData.exists()",
+                  ".validate": "newData.getPriority() == null && newData.hasChildren(['roomId', 'sdpMid', 'sdpMLineIndex', 'candidate']) && newData.child('roomId').val() == newData.parent().parent().child('roomId').val()",
+                  "roomId": { ".validate": "newData.isString()" },
+                  "sdpMid": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64" },
+                  "sdpMLineIndex": { ".validate": "newData.val() == 0" },
+                  "candidate": { ".validate": "newData.isString() && newData.val().length <= 2048 && newData.val().beginsWith('candidate:')" },
+                  "$other": { ".validate": false }
+                }
+              },
+              "receiverCandidates": {
+                "$entry": {
+                  ".write": "auth != null && auth.uid == $receiver && $sender != $receiver && $entry.matches(/^c(0|[1-9][0-9]?)$/) && data.parent().parent().child('expiresAt').val() > now && !data.exists() && newData.exists()",
+                  ".validate": "newData.getPriority() == null && newData.hasChildren(['roomId', 'sdpMid', 'sdpMLineIndex', 'candidate']) && newData.child('roomId').val() == newData.parent().parent().child('roomId').val()",
+                  "roomId": { ".validate": "newData.isString()" },
+                  "sdpMid": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 64" },
+                  "sdpMLineIndex": { ".validate": "newData.val() == 0" },
+                  "candidate": { ".validate": "newData.isString() && newData.val().length <= 2048 && newData.val().beginsWith('candidate:')" },
+                  "$other": { ".validate": false }
+                }
+              },
+              "$other": { ".validate": false }
+            }
+          }
+        }
       }
     }
   }

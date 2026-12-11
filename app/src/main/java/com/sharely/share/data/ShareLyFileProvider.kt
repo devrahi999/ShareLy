@@ -67,7 +67,7 @@ class ShareLyFileProvider : FileProvider() {
         )
         return context.contentResolver.query(uri, columns, null, null, null)?.use { cursor ->
             if (!cursor.moveToFirst() || cursor.getString(3) != context.packageName || cursor.getInt(4) != 0 ||
-                cursor.getString(2)?.trimEnd('/') != downloadsRelativePath
+                !isInsideDownloadFolder(cursor.getString(2), downloadsRelativePath)
             ) return null
             val name = cursor.getString(0)?.takeIf { it.endsWith(".apk", ignoreCase = true) } ?: return null
             ReceivedApk(uri, name, cursor.getLong(1))

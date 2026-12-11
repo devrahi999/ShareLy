@@ -16,17 +16,21 @@
     </LinearLayout>
     <TextView android:id="@+id/queueHint" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="6dp" android:text="@string/incoming_queue_hint" android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+    <androidx.appcompat.widget.AppCompatButton android:id="@+id/reviewDuplicates" style="@style/Widget.ShareLy.Button.Raised"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:text="@string/review_duplicates" android:textColor="@color/color_amber_text" android:visibility="gone" />
 
     <LinearLayout android:id="@+id/selectBar" style="@style/Widget.ShareLy.Row"
         android:layout_marginTop="10dp" android:layout_marginBottom="8dp" android:background="@drawable/bg_pill_low"
         android:paddingStart="12dp" android:paddingEnd="4dp" android:paddingTop="4dp" android:paddingBottom="4dp">
         <TextView android:id="@+id/senderLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:layout_marginEnd="6dp" android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
+            android:layout_marginEnd="6dp" android:ellipsize="end" android:maxLines="1" android:singleLine="true"
+            android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" />
         <androidx.appcompat.widget.AppCompatButton android:id="@+id/selectAll" style="@style/Widget.ShareLy.Button.Pill"
             android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/incoming_select_all" />
     </LinearLayout>
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <FrameLayout android:id="@+id/fileListPanel" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/incomingList" android:layout_width="match_parent" android:layout_height="match_parent"
             android:overScrollMode="never" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
         <TextView android:id="@+id/emptyLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -34,10 +38,12 @@
             android:textAppearance="@style/TextAppearance.ShareLy.Body" android:visibility="gone" />
     </FrameLayout>
 
+    <include android:id="@+id/duplicatePanel" layout="@layout/view_duplicate_shield" />
+
     <LinearLayout android:id="@+id/actions" style="@style/Widget.ShareLy.Row" android:layout_marginTop="8dp">
         <androidx.appcompat.widget.AppCompatButton android:id="@+id/declineButton" style="@style/Widget.ShareLy.Button.Raised"
             android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:enabled="false"
-            android:text="@string/incoming_decline" />
+            android:text="@string/incoming_decline" android:textColor="@color/queue_danger_text" />
         <androidx.appcompat.widget.AppCompatButton android:id="@+id/saveButton" style="@style/Widget.ShareLy.Button"
             android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.7" android:layout_marginStart="8dp"
             android:enabled="false" android:text="@string/incoming_save_all" />

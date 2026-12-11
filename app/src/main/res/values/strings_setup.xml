@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_step">STEP %1$d OF 2</string>
+    <string name="setup_notifications_title">Stay Connected During Transfers</string>
+    <string name="setup_notifications_detail">Allow notifications to see when sharing is active and stop it from the notification panel. Transfers can keep running with the screen off even if you skip this step.</string>
+    <string name="setup_grant_permission">Grant Permission</string>
+    <string name="setup_notifications_enabled">Notifications enabled</string>
+    <string name="setup_notifications_skipped">Skipped — you can turn this on anytime in Settings</string>
+    <string name="setup_later">Later</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_tile_title">1-Tap Start from Notification Panel</string>
+    <string name="setup_tile_detail">Add ShareLy to your phone’s pull-down Quick Settings panel to turn local sharing on or off from any screen without opening the app.</string>
+    <string name="setup_add_tile">Add Quick Tile</string>
+    <string name="setup_tile_added">Tile added</string>
+    <string name="setup_tile_manual">Or pull down your top notification bar twice, tap Edit, and drag ShareLy into your tiles.</string>
+    <string name="setup_tile_use_edit">Use Edit in Quick Settings to add ShareLy.</string>
+    <string name="setup_continue_home">Continue to Home</string>
+</resources>

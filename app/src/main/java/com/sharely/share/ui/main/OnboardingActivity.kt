@@ -2,6 +2,7 @@ package com.sharely.share.ui.main
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -19,7 +20,7 @@ class OnboardingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val settings = (application as ShareLyApp).settingsManager
         if (settings.onboardingCompleted) {
-            openHome()
+            openSetupIfNeeded()
             return
         }
         configureDashboardSystemBars()
@@ -31,6 +32,10 @@ class OnboardingActivity : AppCompatActivity() {
             insets
         }
         binding.root.requestApplyInsets()
+        onBackPressedDispatcher.addCallback(this) {
+            setResult(MainActivity.RESULT_EXIT_FIRST_RUN)
+            finish()
+        }
 
         fun render() {
             binding.agreementRow.isSelected = agreed
@@ -44,7 +49,7 @@ class OnboardingActivity : AppCompatActivity() {
             if (agreed) {
                 binding.continueButton.isEnabled = false
                 settings.completeOnboarding()
-                openHome()
+                openSetupIfNeeded()
             }
         }
     }
@@ -54,8 +59,11 @@ class OnboardingActivity : AppCompatActivity() {
         outState.putBoolean("agreed", agreed)
     }
 
-    private fun openHome() {
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    private fun openSetupIfNeeded() {
+        if (!(application as ShareLyApp).settingsManager.hasCompletedSetup) {
+            // Keep MainActivity as the result owner and keep its original share intent in place.
+            startActivity(Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT))
+        }
         finish()
     }
 }

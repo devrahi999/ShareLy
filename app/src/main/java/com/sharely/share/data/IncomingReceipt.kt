@@ -2,7 +2,10 @@ package com.sharely.share.data
 
 import com.sharely.share.data.db.TransferEntity
 
-internal enum class IncomingSource { LAN, ONLINE }
+internal enum class IncomingSource(val pendingCacheDirectoryName: String) {
+    LAN("incoming_pending"),
+    ONLINE("incoming_online_pending"),
+}
 
 internal data class IncomingReceipt(
     val senderDevice: String,

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_online_room"
+    android:focusableInTouchMode="true" android:overScrollMode="never">
+    <LinearLayout style="@style/Widget.ShareLy.Column" android:padding="20dp">
+        <TextView style="@style/Widget.ShareLy.SectionLabel" android:text="@string/nearby_title" />
+        <TextView android:id="@+id/nearbyRequestTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:accessibilityHeading="true" android:ellipsize="end" android:maxLines="1" android:singleLine="true"
+            android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
+        <TextView android:id="@+id/nearbyRequestDetails" style="@style/Widget.ShareLy.LegalHeading" />
+        <TextView style="@style/Widget.ShareLy.LegalBody" android:text="@string/nearby_approval_hint" />
+        <LinearLayout style="@style/Widget.ShareLy.Row" android:layout_marginTop="16dp">
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/nearbyDecline" style="@style/Widget.ShareLy.Button.Raised"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/nearby_decline" android:textColor="@color/color_danger" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/nearbyAccept" style="@style/Widget.ShareLy.Button"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+                android:text="@string/nearby_accept" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -22,7 +22,10 @@ data class ShareSettings(
     val pinRevision: Long = 0,
     val onboardingCompleted: Boolean = false,
     val autoSaveIncoming: Boolean = true,
+    val autoSortIncoming: Boolean = false,
+    val duplicateShield: Boolean = true,
 ) {
     val theme: ThemeChoice get() = ThemeChoice.fromNightMode(themeMode)
     val activePin: String? get() = if (pinEnabled) securityPin else null
+    internal val incomingSaveOptions get() = IncomingSaveOptions(autoSortIncoming, duplicateShield)
 }

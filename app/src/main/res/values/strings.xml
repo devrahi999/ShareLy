@@ -14,17 +14,16 @@
     <string name="network_offline">Offline</string>
 
     <string name="share_ready">Ready to Share</string>
-    <string name="portal_active">Web Portal Active</string>
-    <string name="portal_paused">Server Paused</string>
     <string name="portal_starting">Starting portal</string>
-    <string name="portal_stopping">Stopping portal</string>
-    <string name="portal_error">Portal unavailable</string>
     <string name="portal_offline">Portal offline</string>
     <string name="start_share">Start Share</string>
     <string name="stop_share">Stop Share</string>
     <string name="cancel_share">Cancel</string>
     <string name="share_stopping_button">Stopping</string>
-    <string name="share_idle_note">Tap the power button to start sharing over Wi-Fi or hotspot. No internet needed.</string>
+    <string name="home_sharing_off">Tap to turn on &amp; send or receive</string>
+    <string name="home_sharing_on">Sharing Active · Tap to turn off</string>
+    <string name="home_sharing_starting">Turning sharing on…</string>
+    <string name="home_sharing_stopping">Turning sharing off…</string>
     <string name="share_starting_note">Preparing your connection…</string>
     <string name="share_stopping_note">Closing your connection…</string>
     <string name="share_active_note">Sharing is on</string>
@@ -33,7 +32,8 @@
     <string name="share_start_error">Couldn’t start sharing. Try again from this screen.</string>
     <string name="share_network_changed">Sharing stopped because the network changed.</string>
     <string name="share_timed_out">Sharing reached Android’s background time limit.</string>
-    <string name="portal_hint">Open this address on a device connected to the same Wi-Fi or hotspot.</string>
+    <string name="home_browser_fallback">OR SHARE VIA BROWSER / QR</string>
+    <string name="home_browser_fallback_note">If the other device doesn’t have ShareLy, open this link or scan QR.</string>
     <string name="portal_qr_title">Portal QR &amp; PIN</string>
     <string name="portal_qr_short">QR</string>
     <string name="connection_hint">Scan the code or open the address on the same trusted network.</string>
@@ -192,7 +192,7 @@
     <string name="settings_security">Server &amp; Security</string>
     <string name="pin_help">Require a PIN to access shared items. The PIN does not encrypt the connection.</string>
     <string name="pin_regenerate">Regenerate PIN</string>
-    <string name="settings_storage">Transfers</string>
+    <string name="settings_storage">Storage &amp; Organization</string>
     <string name="save_path">Download Folder</string>
     <string name="save_path_value" translatable="false">Internal Storage/Downloads/ShareLy</string>
     <string name="upload_storage_permission">Allow saving uploads</string>

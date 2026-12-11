@@ -11,10 +11,18 @@ internal data class SavedUpload(
     val uriString: String,
 )
 
+internal interface ExistingDownload
+
+internal data class ProtectedPdfPage(val jpeg: ByteArray, val pageCount: Int)
+
 internal interface TransferStorage {
     fun openDownload(file: StagedFile): InputStream
+    fun previewLength(file: StagedFile): Long? = file.size
+    fun makeThumbnail(file: StagedFile): ByteArray? = null
+    fun renderProtectedPdfPage(file: StagedFile, index: Int): ProtectedPdfPage? = null
     fun canReceiveUploads(): Boolean
-    fun prepareUpload(name: String, mimeType: String): PendingUpload
+    fun prepareUpload(name: String, mimeType: String, relativePath: String? = null): PendingUpload
+    fun findDuplicate(name: String, size: Long, relativePath: String?): ExistingDownload? = null
 }
 
 /** Opens the raw document or base APK. Split bundles use ZipStreamer instead. */
@@ -29,5 +37,6 @@ internal interface UploadSink {
 }
 
 internal interface PendingUpload : UploadSink {
-    fun publish(): SavedUpload
+    fun openInputStream(): InputStream
+    fun publish(replacing: ExistingDownload? = null): SavedUpload
 }

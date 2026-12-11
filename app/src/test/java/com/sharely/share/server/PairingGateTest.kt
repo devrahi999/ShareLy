@@ -3,10 +3,24 @@ package com.sharely.share.server
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PairingGateTest {
+    @Test
+    fun closingLocalRevokesAccessEvenWhenThePinIsDisabled() {
+        var policy = PinPolicy("0123", 1)
+        val gate = PairingGate(policySource = { policy })
+        val token = (gate.pair("0123") as PairingResult.Paired).token
+        gate.close()
+        assertFalse(gate.allows(token))
+        policy = PinPolicy(null, 2)
+        assertFalse(gate.allows(null))
+        assertNull(gate.authorizedRevision(null))
+        assertEquals(PairingResult.Invalid, gate.pair("0123"))
+    }
+
     @Test
     fun pairingExpiresAndChangingPolicyRevokesSessions() {
         var now = 0L

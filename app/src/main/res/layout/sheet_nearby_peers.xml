@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never">
+
+    <LinearLayout style="@style/Widget.ShareLy.Column" android:padding="20dp">
+        <LinearLayout style="@style/Widget.ShareLy.Row">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:accessibilityHeading="true" android:text="@string/nearby_title"
+                android:textAppearance="@style/TextAppearance.ShareLy.Brand" />
+            <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/closeNearbyPeers" style="@style/Widget.ShareLy.IconButton"
+                android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+                android:contentDescription="@string/close_popup" app:srcCompat="@drawable/ic_close" />
+        </LinearLayout>
+        <TextView android:id="@+id/nearbyListEmpty" style="@style/Widget.ShareLy.LegalBody"
+            android:text="@string/nearby_list_empty" android:visibility="gone" />
+        <LinearLayout android:id="@+id/nearbyPeerList" style="@style/Widget.ShareLy.Column" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

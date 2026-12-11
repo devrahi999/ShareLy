@@ -12,21 +12,26 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import android.text.format.Formatter
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.sharely.share.R
 import com.sharely.share.ShareLyApp
-import com.sharely.share.data.AndroidTransferStorage
 import com.sharely.share.data.NetworkKind
 import com.sharely.share.data.ShareFailure
 import com.sharely.share.data.ShareSession
 import com.sharely.share.data.repository.PendingIncomingRepository
+import com.sharely.share.data.repository.PrivateMediaStore
+import com.sharely.share.nearby.NearbyPairing
+import com.sharely.share.nearby.NearbyTransferClient
+import com.sharely.share.nearby.nearbyDeviceName
 import com.sharely.share.p2p.P2pFailure
 import com.sharely.share.server.BrowserPresence
 import com.sharely.share.server.DashboardAssets
 import com.sharely.share.server.KtorFileServer
+import com.sharely.share.server.LocalIdleTracker
 import com.sharely.share.server.NetworkUtils
 import com.sharely.share.server.PairingGate
 import com.sharely.share.server.PinPolicy
@@ -42,6 +47,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -148,6 +154,7 @@ class ShareForegroundService : Service() {
         if (onlineWakeLock == null) onlineWakeLock = acquireWakeLock("online")
         refreshNotification()
         val watcher = scope.launch(start = CoroutineStart.LAZY) {
+            app.incomingCacheReady.join()
             if (manager.foregroundReady(id)) manager.state.first { it.runId != id || !it.phase.isRunning }
             finishOnline(id)
         }
@@ -156,8 +163,13 @@ class ShareForegroundService : Service() {
     }
 
     private suspend fun serve() {
+        val idleActivity = LocalIdleTracker(SystemClock::elapsedRealtime)
+        var idleWatchdog: Job? = null
         var server: KtorFileServer? = null
         var incoming: PendingIncomingRepository.Session? = null
+        var privateMedia: PrivateMediaStore.Session? = null
+        var nearby: NearbyPairing? = null
+        var nearbySender: NearbyTransferClient? = null
         var failure: ShareFailure? = null
         try {
             val preferred = app.settingsManager.serverPort
@@ -170,19 +182,18 @@ class ShareForegroundService : Service() {
                 DashboardAssets.load { name -> assets.open("web/$name").use { it.readBytes() } }
             }
             delay(250L) // Give the startup indicator a short, stable frame on fast devices.
-            val pairing = PairingGate(policySource = {
-                app.settingsManager.settings.value.let { PinPolicy(it.activePin, it.pinRevision) }
-            })
             val browsers = BrowserPresence(revisionSource = { app.settingsManager.settings.value.pinRevision })
-            val storage = AndroidTransferStorage(applicationContext)
+            val storage = app.transferStorage
             val historyDao = app.database.transferDao()
             app.incomingCacheReady.join()
             val inbox = app.pendingIncoming.beginSession()
             incoming = inbox
+            val media = withContext(Dispatchers.IO) { app.privateLanMedia.beginSession().also { privateMedia = it } }
             val ports = KtorFileServer.candidatePorts(preferred)
             // Status is public on the LAN; use the model rather than a personal device label.
             val deviceName = Build.MODEL?.trim()?.takeUnless { it.isEmpty() || it.equals(Build.UNKNOWN, ignoreCase = true) }
             for (network in networks) {
+                val approvals = NearbyPairing()
                 val binding = KtorFileServer.startFirstAvailable(ports) { port ->
                     KtorFileServer(
                         network.host,
@@ -190,7 +201,9 @@ class ShareForegroundService : Service() {
                         dashboard,
                         app.fileQueues.localQueue,
                         app.clipboard,
-                        pairing,
+                        PairingGate(policySource = {
+                            app.settingsManager.settings.value.let { PinPolicy(it.activePin, it.pinRevision) }
+                        }),
                         storage,
                         transfers,
                         historyDao,
@@ -199,19 +212,34 @@ class ShareForegroundService : Service() {
                         incoming = inbox,
                         autoSaveIncoming = { app.settingsManager.settings.value.autoSaveIncoming },
                         onIncoming = app::notifyIncoming,
+                        nearby = approvals,
+                        nearbyAllowsRemote = { ip -> NetworkUtils.privateIpv4(ip)?.let(network::canReachPeer) == true },
+                        incomingSaver = app.incomingSaver,
+                        incomingSaveOptions = { app.settingsManager.settings.value.incomingSaveOptions },
+                        privateMedia = media,
+                        partialTransfers = app.partialTransfers,
+                        idleActivity = idleActivity,
                     )
                 } ?: continue
                 server = binding.server
+                nearby = approvals
                 if (app.session.value == ShareSession.Stopping) return
                 acquireLanLocks(network.kind)
-                app.publishSession(ShareSession.Active(network.url(binding.port), network.kind, transfers, browsers))
+                val sender = NearbyTransferClient(CoroutineScope(currentCoroutineContext()), network, binding.port, nearbyDeviceName(deviceName),
+                    storage, transfers, historyDao, app.nearbyOutgoingCache, idleActivity)
+                nearbySender = sender
+                idleActivity.recordActivity()
+                app.publishSession(ShareSession.Active(network, binding.port, transfers, browsers, binding.server.pairing, approvals, sender, media, idleActivity))
                 notificationWatcher = scope.launch { showTransferProgress() }
+                idleWatchdog = scope.launch { watchLocalIdle(idleActivity) }
+                var missedChecks = 0
                 while (true) {
                     delay(NetworkUtils.CHECK_INTERVAL_MS)
-                    val stillPresent = withContext(Dispatchers.IO) {
-                        NetworkUtils.candidates(this@ShareForegroundService).any { it == network }
-                    }
-                    if (!stillPresent) {
+                    val liveBindings = withContext(Dispatchers.IO) { NetworkUtils.candidates(this@ShareForegroundService) }
+                    // Give a brief loss of the same binding a chance to recover. End the old
+                    // session as soon as Android reports a replacement network or address.
+                    if (network in liveBindings) missedChecks = 0
+                    else if (liveBindings.isNotEmpty() || ++missedChecks >= 4) {
                         failure = ShareFailure.NETWORK_CHANGED
                         return
                     }
@@ -227,7 +255,11 @@ class ShareForegroundService : Service() {
             Log.e(TAG, "LAN engine unavailable on this device", error)
             failure = ShareFailure.START_FAILED
         } finally {
-            app.fileQueues.localQueue.unpublish()
+            idleWatchdog?.cancel()
+            // Stop accepting new work before suspending for teardown, including after a network change.
+            app.stopSharing()
+            nearby?.close()
+            nearbySender?.cancel()
             try {
                 server?.stop()
             } catch (error: Exception) {
@@ -236,11 +268,55 @@ class ShareForegroundService : Service() {
                 Log.w(TAG, "LAN engine could not shut down cleanly", error)
             } finally {
                 try {
-                    withContext(NonCancellable + Dispatchers.IO) { incoming?.close() }
+                    withContext(NonCancellable) {
+                        try {
+                            withContext(Dispatchers.IO) {
+                                try { privateMedia?.close() } finally { incoming?.close() }
+                            }
+                        } finally {
+                            nearbySender?.awaitStopped()
+                        }
+                    }
                 } finally {
                     finishLan(if (timedOut) ShareFailure.TIMED_OUT else failure)
                 }
             }
+        }
+    }
+
+    private suspend fun watchLocalIdle(activity: LocalIdleTracker) {
+        val timeout = app.settingsManager.idleAutoOffMinutes
+        timeout.collectLatest { minutes ->
+            if (minutes == 0) return@collectLatest
+            while (isLocalSessionActive) {
+                delay(IDLE_CHECK_INTERVAL_MS)
+                val session = app.session.value as? ShareSession.Active
+                if (session?.idleActivity !== activity) break
+                val currentMinutes = timeout.value
+                if (activity.stopIfIdle(currentMinutes)) {
+                    app.stopSharing() // The Local teardown leaves the Online run and its notification alone.
+                    notifyIdleStop(currentMinutes)
+                    break
+                }
+            }
+        }
+    }
+
+    private fun notifyIdleStop(minutes: Int) {
+        val text = getString(R.string.idle_auto_off_notification, minutes)
+        val notice = NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_sharely_tile)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setSilent(true)
+            .setTimeoutAfter(IDLE_NOTICE_DURATION_MS)
+            .build()
+        try {
+            getSystemService(NotificationManager::class.java)?.notify(IDLE_NOTIFICATION_ID, notice)
+        } catch (error: SecurityException) {
+            Log.w(TAG, "Idle notification unavailable", error)
         }
     }
 
@@ -433,6 +509,9 @@ class ShareForegroundService : Service() {
         private const val TAG = "ShareLyService"
         private const val CHANNEL = "local_sharing"
         private const val NOTIFICATION_ID = 8080
+        private const val IDLE_NOTIFICATION_ID = 8081
+        private const val IDLE_CHECK_INTERVAL_MS = 15_000L
+        private const val IDLE_NOTICE_DURATION_MS = 15_000L
         private const val ACTION_START = "com.sharely.share.action.START_SHARING"
         private const val ACTION_STOP = "com.sharely.share.action.STOP_SHARING"
         private const val ACTION_START_ONLINE = "com.sharely.share.action.START_ONLINE"

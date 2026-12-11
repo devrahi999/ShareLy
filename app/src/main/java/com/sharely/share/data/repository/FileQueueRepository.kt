@@ -1,5 +1,6 @@
 package com.sharely.share.data.repository
 
+import com.sharely.share.data.canShareViewOnce
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
@@ -31,9 +32,11 @@ data class StagedFile(
     val size: Long?,
     val mimeType: String,
     val id: String = UUID.randomUUID().toString(),
+    val relativePath: String? = null,
 ) {
-    constructor(uri: String, name: String, size: Long?, mimeType: String, id: String = UUID.randomUUID().toString()) :
-        this(UriSource(uri), name, size, mimeType, id)
+    constructor(
+        uri: String, name: String, size: Long?, mimeType: String, id: String = UUID.randomUUID().toString(), relativePath: String? = null,
+    ) : this(UriSource(uri), name, size, mimeType, id, relativePath)
 }
 
 data class FileQueueState(
@@ -41,10 +44,24 @@ data class FileQueueState(
     val publishedIds: Set<String> = emptySet(),
     // Removing a file revokes its download immediately without rewriting the last confirmation.
     val confirmedIds: Set<String> = emptySet(),
+    val draftViewOnce: Boolean = false,
+    private val protectedIds: Map<String, String> = emptyMap(), // Draft ID -> one-use publication ID.
 ) {
-    val publishedFiles: List<StagedFile> get() = files.filter { it.id in publishedIds }
+    val publishedFiles: List<StagedFile> get() = files.filter { it.id in publishedIds }.map { file ->
+        protectedIds[file.id]?.let { file.copy(id = it) } ?: file
+    }
+    val hasProtectedPublication get() = protectedIds.isNotEmpty()
+    fun containsPublication(id: String) = if (hasProtectedPublication) id in protectedIds.values else id in publishedIds
     val isPublicationCurrent: Boolean get() = publishedIds.isNotEmpty() && publishedIds == confirmedIds &&
-        files.size == confirmedIds.size && files.all { it.id in confirmedIds }
+        draftViewOnce == hasProtectedPublication && files.size == confirmedIds.size && files.all { it.id in confirmedIds }
+
+    internal fun confirm(ids: Set<String>) = copy(
+        publishedIds = ids, confirmedIds = ids,
+        protectedIds = if (draftViewOnce) ids.associateWith { protectedIds[it] ?: UUID.randomUUID().toString() } else emptyMap(),
+    )
+    internal fun revoke() = copy(publishedIds = emptySet(), confirmedIds = emptySet(), protectedIds = emptyMap())
+    internal fun withoutFile(id: String) = copy(files = files.filterNot { it.id == id }, publishedIds = publishedIds - id,
+        protectedIds = protectedIds - id).let { if (it.files.isEmpty()) it.revoke() else it }
 }
 
 internal enum class QueueTarget {
@@ -56,14 +73,14 @@ internal enum class QueueTarget {
 internal sealed interface EditableFileQueue {
     val files: Flow<List<StagedFile>>
     val currentFiles: List<StagedFile>
-    /** Returns false if not all distinct files fit. Existing entries keep their IDs. */
-    fun stage(files: List<StagedFile>): Boolean
+    /** Returns false if not all distinct files fit. Whole folders must fit before changing the draft. */
+    fun stage(files: List<StagedFile>, wholeFolder: Boolean = false): Boolean
     fun remove(id: String)
     fun clear()
 }
 
-internal class FileQueueRepository {
-    val localQueue = LocalFileQueue()
+internal class FileQueueRepository(onLocalActivity: () -> Unit = {}) {
+    val localQueue = LocalFileQueue(onLocalActivity)
     val onlineQueue = OnlineFileQueue()
 
     fun forTarget(target: QueueTarget): EditableFileQueue = when (target) {
@@ -74,52 +91,71 @@ internal class FileQueueRepository {
     companion object { const val MAX_FILES = 100 }
 }
 
-internal class LocalFileQueue : EditableFileQueue {
+internal class LocalFileQueue(private val onActivity: () -> Unit = {}) : EditableFileQueue {
     private val _state = MutableStateFlow(FileQueueState())
     val state: StateFlow<FileQueueState> = _state.asStateFlow()
     override val files = state.map { it.files }.distinctUntilChanged()
     override val currentFiles get() = state.value.files
 
-    override fun stage(files: List<StagedFile>) = _state.stage(files, FileQueueState::files) { copy(files = it) }
+    override fun stage(files: List<StagedFile>, wholeFolder: Boolean) =
+        _state.stage(files, wholeFolder, FileQueueState::files) { copy(files = it) }
+            .also { if (files.isNotEmpty()) onActivity() }
 
     /** Confirm exactly the queue the user saw. A concurrent edit requires another confirmation. */
-    fun publish(expectedIds: List<String>): Boolean {
+    fun publish(expectedIds: List<String>, expectedViewOnce: Boolean = false): Boolean {
         if (expectedIds.isEmpty()) return false
         while (true) {
             val current = _state.value
-            if (current.files.map(StagedFile::id) != expectedIds) return false
-            val ids = expectedIds.toSet()
-            if (_state.compareAndSet(current, current.copy(publishedIds = ids, confirmedIds = ids))) return true
+            if (current.files.map(StagedFile::id) != expectedIds || current.draftViewOnce != expectedViewOnce) return false
+            if (expectedViewOnce && current.files.any { !it.canShareViewOnce() }) return false
+            if (current.isPublicationCurrent || _state.compareAndSet(current, current.confirm(expectedIds.toSet()))) {
+                onActivity()
+                return true
+            }
         }
     }
 
-    override fun remove(id: String) = _state.update { current ->
-        val remaining = current.files.filterNot { it.id == id }
-        if (remaining.isEmpty()) FileQueueState() else current.copy(files = remaining, publishedIds = current.publishedIds - id)
+    fun toggleViewOnce() = _state.update { current ->
+        val enabled = !current.draftViewOnce
+        // Never leave an ordinary download live after the sender asks for protected sharing.
+        val safe = if (enabled && !current.hasProtectedPublication) current.revoke() else current
+        safe.copy(draftViewOnce = enabled)
     }
 
-    fun unpublish() = _state.update { it.copy(publishedIds = emptySet(), confirmedIds = emptySet()) }
+    override fun remove(id: String) = _state.update { it.withoutFile(id) }
+
+    fun unpublish() = _state.update { it.revoke() }
 
     override fun clear() { _state.value = FileQueueState() }
 }
 
-internal class OnlineFileQueue : EditableFileQueue {
-    private val _files = MutableStateFlow(emptyList<StagedFile>())
-    override val files = _files.asStateFlow()
-    override val currentFiles get() = files.value
+internal data class OnlineDraft(val files: List<StagedFile> = emptyList(), val viewOnce: Boolean = false)
 
-    override fun stage(files: List<StagedFile>) = _files.stage(files, { it }, { it })
-    override fun remove(id: String) = _files.update { files -> files.filterNot { it.id == id } }
-    override fun clear() { _files.value = emptyList() }
+internal class OnlineFileQueue : EditableFileQueue {
+    private val _state = MutableStateFlow(OnlineDraft())
+    val state: StateFlow<OnlineDraft> = _state.asStateFlow()
+    override val files = state.map { it.files }.distinctUntilChanged()
+    override val currentFiles get() = state.value.files
+
+    override fun stage(files: List<StagedFile>, wholeFolder: Boolean) = _state.stage(files, wholeFolder, OnlineDraft::files) { copy(files = it) }
+    override fun remove(id: String) = _state.update { it.copy(files = it.files.filterNot { file -> file.id == id }) }
+    override fun clear() { _state.value = OnlineDraft() }
+    fun toggleViewOnce() = _state.update { it.copy(viewOnce = !it.viewOnce) }
 }
 
 private inline fun <T> MutableStateFlow<T>.stage(
-    incoming: List<StagedFile>, files: (T) -> List<StagedFile>, replace: T.(List<StagedFile>) -> T,
+    incoming: List<StagedFile>, wholeFolder: Boolean, files: (T) -> List<StagedFile>, replace: T.(List<StagedFile>) -> T,
 ): Boolean {
     while (true) {
         val current = value
-        val merged = (files(current) + incoming).distinctBy { it.source.reference }
+        val merged = (files(current) + incoming).distinctBy { it.source.reference to it.relativePath }
         val capacity = FileQueueRepository.MAX_FILES
-        if (compareAndSet(current, current.replace(merged.take(capacity)))) return merged.size <= capacity
+        if (wholeFolder && merged.size > capacity) return false
+        // One source can appear at multiple paths, but those rows must never share a published ID.
+        val ids = HashSet<String>()
+        val staged = merged.take(capacity).map { file ->
+            if (ids.add(file.id)) file else file.copy(id = generateSequence { UUID.randomUUID().toString() }.first(ids::add))
+        }
+        if (compareAndSet(current, current.replace(staged))) return merged.size <= capacity
     }
 }

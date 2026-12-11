@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="external_share_title">Share with ShareLy</string>
+    <string name="external_share_incomplete">Some files couldn’t be included. ShareLy can queue up to 100 files.</string>
+    <string name="external_share_local">Share via Local Wi-Fi</string>
+    <string name="external_share_local_hint">Queue for the browser portal or a nearby ShareLy app.</string>
+    <string name="external_share_online">Share Online</string>
+    <string name="external_share_online_hint">Queue for a code-based transfer over the internet.</string>
+    <string name="external_share_unreadable">ShareLy couldn’t read anything from that share.</string>
+    <string name="external_share_text_too_long">Shared text is too long. Copy up to 4,096 characters instead.</string>
+    <string name="external_share_online_queued">Added to your Online draft. The active transfer is unchanged.</string>
+    <string name="external_share_start_and_send">Start Portal &amp; Send</string>
+</resources>

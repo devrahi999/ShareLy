@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Widget.ShareLy.Column"
+    android:layout_marginTop="8dp" android:background="@drawable/bg_tonal_row" android:padding="10dp">
+    <LinearLayout style="@style/Widget.ShareLy.Row">
+        <androidx.appcompat.widget.AppCompatTextView android:id="@+id/fileBadge" style="@style/Widget.ShareLy.FileBadge"
+            android:layout_marginEnd="10dp" />
+        <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_marginEnd="6dp">
+            <TextView android:id="@+id/privateName" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:maxLines="1" android:singleLine="true" android:textDirection="firstStrong"
+                android:textAppearance="@style/TextAppearance.ShareLy.ItemTitle" />
+            <TextView android:id="@+id/privateSender" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:maxLines="1" android:singleLine="true" android:textDirection="firstStrong"
+                android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatButton android:id="@+id/privateAction" style="@style/Widget.ShareLy.Button.Secondary"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <TextView android:id="@+id/privateBadge" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/view_once_deletes" android:textColor="@color/color_amber_text"
+        android:textAppearance="@style/TextAppearance.ShareLy.LabelSmall" android:visibility="gone" />
+    <include android:id="@+id/audioControls" layout="@layout/view_audio_controls" />
+</LinearLayout>

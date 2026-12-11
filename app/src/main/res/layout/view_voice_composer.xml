@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/Widget.ShareLy.Row"
+    android:layout_marginTop="10dp" android:background="@drawable/bg_tonal_row" android:padding="8dp">
+    <androidx.appcompat.widget.AppCompatImageButton android:id="@+id/microphone" style="@style/Widget.ShareLy.IconButton"
+        android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_voice_mic"
+        android:contentDescription="@string/voice_hold_description" app:srcCompat="@drawable/ic_voice_mic" />
+    <LinearLayout style="@style/Widget.ShareLy.Column" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_marginStart="10dp">
+        <TextView android:id="@+id/voiceTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/voice_hold" android:textAppearance="@style/TextAppearance.ShareLy.Label" />
+        <TextView android:id="@+id/voiceHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.ShareLy.BodySmall" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/voiceMeter" style="@style/Widget.ShareLy.Column" android:layout_width="wrap_content"
+        android:layout_marginStart="6dp" android:gravity="center" android:visibility="gone">
+        <com.sharely.share.ui.view.VoiceRecordingWave android:id="@+id/recordingWave" android:layout_width="30dp" android:layout_height="18dp"
+            android:importantForAccessibility="no" />
+        <TextView android:id="@+id/voiceTimer" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.ShareLy.CodeSmall" android:textColor="@color/color_amber_text" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="view_once">View-Once</string>
+    <string name="view_once_on">On</string>
+    <string name="view_once_off">Off</string>
+    <string name="view_once_local_hint">The next share is for viewing only. Browsers can still capture what they show.</string>
+    <string name="view_once_still_live">Files already shared stay View-Once until you confirm a new share.</string>
+    <string name="view_once_online_hint">Each approved device can open each file once in ShareLy, without saving it.</string>
+    <string name="view_once_unsupported">View-Once works with supported photos, audio, video, and PDFs. Remove other files to continue.</string>
+    <string name="view_once_deletes">View-Once · Deletes when closed</string>
+    <string name="view_once_open">Open once</string>
+    <string name="view_once_open_description">Open %1$s once</string>
+    <string name="private_media_title">Temporary messages</string>
+    <string name="private_online_cleanup">Stop to clear these messages. They also clear after 15 minutes or when you start another Online share.</string>
+    <string name="private_online_stop">Stop and Clear</string>
+    <string name="private_online_unavailable">This device couldn’t accept the temporary share. Check that both phones have the latest ShareLy.</string>
+    <string name="private_nearby_unavailable">%1$s needs a newer ShareLy to receive this temporary share.</string>
+    <string name="private_nearby_view_once">Receive %1$s for one-time viewing (%2$s)?</string>
+    <string name="private_nearby_voice">Receive a voice note?</string>
+    <string name="voice_note">Voice note</string>
+    <string name="voice_hold">Hold to Record</string>
+    <string name="voice_hold_description">Hold to Record. Activate to start or send with a keyboard or screen reader.</string>
+    <string name="voice_recording">Recording voice note</string>
+    <string name="voice_ready">Voice note ready</string>
+    <string name="voice_activate_send">Send voice note</string>
+    <string name="voice_recording_hint">Release to send · Slide to cancel</string>
+    <string name="voice_recording_accessible">Activate again to send, or press Back to cancel.</string>
+    <string name="voice_hint_local">Up to 2 minutes. Release to send.</string>
+    <string name="voice_hint_online">Up to 2 minutes. Release to make a code for just this note.</string>
+    <string name="voice_target_browser">Voice note to: Browser</string>
+    <string name="voice_target_nearby">Voice note to: %1$s</string>
+    <string name="voice_pick_browser">Browser</string>
+    <string name="voice_start_local">Start Local sharing before recording.</string>
+    <string name="voice_wait_for_online">Stop the current Online share before recording.</string>
+    <string name="voice_nearby_busy">Wait for the current Nearby transfer to finish.</string>
+    <string name="voice_nearby_gone">That device is no longer nearby. Pick a destination again.</string>
+    <string name="voice_permission_needed">Allow microphone access to record a voice note.</string>
+    <string name="voice_permission_ready">Hold the microphone button again to record.</string>
+    <string name="voice_record_failed">Couldn’t record a voice note. Try again.</string>
+    <string name="voice_too_short">Hold a little longer to record a voice note.</string>
+    <string name="voice_cancelled">Voice note discarded.</string>
+    <string name="voice_send_failed">Couldn’t send the voice note. Check that sharing is still on.</string>
+    <string name="voice_posted">Voice note sent to the browser.</string>
+    <string name="voice_nearby_waiting">Waiting for the device to accept. Check Nearby for progress.</string>
+    <string name="voice_play_failed">Couldn’t play this voice note.</string>
+</resources>

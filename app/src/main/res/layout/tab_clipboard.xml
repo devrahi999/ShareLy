@@ -43,6 +43,11 @@
                 android:layout_marginTop="10dp"
                 android:minWidth="92dp"
                 android:text="@string/send" />
+            <include android:id="@+id/voiceComposer" layout="@layout/view_voice_composer" />
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/localVoiceDestination" style="@style/Widget.ShareLy.Button.Secondary"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:ellipsize="end" android:maxLines="1" android:singleLine="true" android:text="@string/voice_target_browser" />
+            <LinearLayout android:id="@+id/localVoiceChoices" style="@style/Widget.ShareLy.Column" android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout style="@style/Widget.ShareLy.Card" android:background="@drawable/bg_surface_elevated">
@@ -90,5 +95,6 @@
                     android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
+        <include android:id="@+id/privateMedia" layout="@layout/panel_private_media" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
